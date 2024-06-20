@@ -25,7 +25,8 @@ modules:
       - name: srv-api # required by consumers of CAP services (e.g. approuter)
         properties:
           srv-url: ${default-url}
-    requires: cfapi-destination
+    requires: 
+      - name: cfapi-destination
 resources: # we are binding the destination resource to the api
   - name: cfapi-destination
     type: org.cloudfoundry.managed-service
