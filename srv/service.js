@@ -47,7 +47,7 @@ async function cfLogin() {
 }
 
 module.exports = cds.service.impl(async function () {
-  const { Services, Apps, ServiceBindings } = this.entities;
+  const { Test, Services, Apps, ServiceBindings } = this.entities;
 
   // Log into Cloud Foundry
   await cfLogin();
@@ -96,6 +96,28 @@ module.exports = cds.service.impl(async function () {
       console.error("Error fetching service bindings:", error);
       return [];
     }
+  });
+
+  this.on("READ", Test, async () => {
+    return [
+        {
+          ID: "1",
+          property1: "Test 1"
+        },
+        {
+          ID: "2",
+          property1: "Test 2"
+        }
+    ];
+  })
+
+  // Enable CORS (for local development, adjust origin to your React app's URL)
+  this.on('rest', (req, res, next) => {
+    res.set('Access-Control-Allow-Origin', 'http://localhost:5173'); // Adjust as needed
+    res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    res.set('Access-Control-Max-Age', '86400'); // 24 hours
+    next();
   });
 });
 

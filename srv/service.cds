@@ -17,14 +17,14 @@ service CFService {
     }
 
     entity Apps {
-        key ID        : Integer;
-            name      : String;
+        //  ID        : Integer;
+        key name      : String;
             state     : String;
             instances : Integer;
             memory    : Integer;
             disk      : Integer;
             urls      : String;
-            services  : Association to Services;
+        //  services  : Association to Services;
     }
 
     entity ServiceBindings {
@@ -32,6 +32,11 @@ service CFService {
             appID     : String;
             serviceID : String;
     // Additional metadata as needed
+    }
+
+    entity Test {
+        key ID        : Integer;
+            property  : String;
     }
 }
 
