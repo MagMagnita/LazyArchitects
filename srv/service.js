@@ -28,11 +28,12 @@ const { execSync } = require("child_process");
 
 // Hardcoded credentials for demonstration purposes
 const cfApiUrl = "https://api.cf.eu10.hana.ondemand.com";
-const cfEmail = "kriskokona@gmail.com"; // add email
-const cfPassword = "Hamamet2000!"; // add password
-const cfSpace = "dev";
+const cfEmail = "xiyang.yang@tum.de"; // add email
+const cfPassword = "Visiondasein841873"; // add password
+const cfSpace = "TUMSS2024";
 const cfOrg = "cf-dts-integration-de";
 
+/*
 async function cfLogin() {
   try {
     execSync(
@@ -45,12 +46,12 @@ async function cfLogin() {
     throw error;
   }
 }
-
+*/
 module.exports = cds.service.impl(async function () {
   const { Services, Apps, ServiceBindings } = this.entities;
 
   // Log into Cloud Foundry
-  await cfLogin();
+  //await cfLogin();
 
   this.on("READ", Services, async () => {
     try {

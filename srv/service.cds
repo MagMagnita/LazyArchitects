@@ -7,31 +7,9 @@ using { db } from '../db/schema';
 
 //}
 
-service CFService {
-    entity Services {
-        key ID        : Integer;
-            name      : String;
-            service   : String;
-            plan      : String;
-            boundApps : String;
-    }
-
-    entity Apps {
-        key ID        : Integer;
-            name      : String;
-            state     : String;
-            instances : Integer;
-            memory    : Integer;
-            disk      : Integer;
-            urls      : String;
-            services  : Association to Services;
-    }
-
-    entity ServiceBindings {
-        key ID        : Integer;
-            appID     : String;
-            serviceID : String;
-    // Additional metadata as needed
-    }
+service CatalogService {
+    entity Services as projection on db.Services;
+    entity Apps as projection on db.Apps;
+    entity ServiceBindings as projection on db.ServiceBindings;
 }
 

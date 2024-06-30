@@ -25,9 +25,20 @@ modules:
       - name: srv-api # required by consumers of CAP services (e.g. approuter)
         properties:
           srv-url: ${default-url}
-    requires: 
+    requires:
       - name: cfapi-destination
-resources: # we are binding the destination resource to the api
+      - name: lazyarchitects-db
+      - name: lazyarchitects-auth
+
+  - name: lazyarchitects-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: lazyarchitects-db
+resources:
+  # we are binding the destination resource to the api
   - name: cfapi-destination
     type: org.cloudfoundry.managed-service
     parameters:
@@ -46,7 +57,21 @@ resources: # we are binding the destination resource to the api
                 tokenServiceURL: https://login.cf.eu10.hana.ondemand.com/oauth/token
                 clientId: cf
                 clientSecret:
-                User: Admin
-                Password: Test
+                User: xiyang.yang@tum.de
+                Password: Visiondasein841873
       service: destination
       service-plan: lite
+  - name: lazyarchitects-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: lazyarchitects-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: lazyarchitects-${org}-${space}
+        tenant-mode: dedicated
