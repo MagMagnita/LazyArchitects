@@ -28,8 +28,8 @@ const { execSync } = require("child_process");
 
 // Hardcoded credentials for demonstration purposes
 const cfApiUrl = "https://api.cf.eu10.hana.ondemand.com";
-const cfEmail = "xiyang.yang@tum.de"; // add email
-const cfPassword = "Visiondasein841873"; // add password
+const cfEmail = ""; // add email
+const cfPassword = ""; // add password
 const cfSpace = "TUMSS2024";
 const cfOrg = "cf-dts-integration-de";
 
