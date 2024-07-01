@@ -57,8 +57,8 @@ resources:
                 tokenServiceURL: https://login.cf.eu10.hana.ondemand.com/oauth/token
                 clientId: cf
                 clientSecret:
-                User: xiyang.yang@tum.de
-                Password: Visiondasein841873
+                User: 
+                Password: 
       service: destination
       service-plan: lite
   - name: lazyarchitects-db
