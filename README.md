@@ -23,3 +23,8 @@ File or Folder | Purpose
 ## Learn More
 
 Learn more at https://cap.cloud.sap/docs/get-started/.
+
+
+## Link to Documentation
+
+Visit: https://docs.google.com/document/d/1xiokc42LAyXWWYg0LMxafIHW_1mll0gH/edit
