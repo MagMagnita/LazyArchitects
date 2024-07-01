@@ -111,13 +111,5 @@ module.exports = cds.service.impl(async function () {
     ];
   })
 
-  // Enable CORS (for local development, adjust origin to your React app's URL)
-  this.on('rest', (req, res, next) => {
-    res.set('Access-Control-Allow-Origin', 'http://localhost:5173'); // Adjust as needed
-    res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.set('Access-Control-Allow-Headers', 'Content-Type');
-    res.set('Access-Control-Max-Age', '86400'); // 24 hours
-    next();
-  });
 });
 
