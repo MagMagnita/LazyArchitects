@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from 'axios';
-import { List, StandardListItem } from '@ui5/webcomponents-react';
+import { List, StandardListItem } from '@ui5/webcomponents-react';
 
-const server_url = process.env.SERVER_URL;
+const serverUrl = process.env.REACT_APP_SERVER_URL;
 
 interface App {
     name: string;
@@ -17,24 +17,43 @@ export default function DisplayApps(){
 
     const [apps, setApps] = useState<App[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [loading, setLoading] = useState<boolean>(true);
 
 
     useEffect(() => {
         const fetchApps = async () => {
             try{
-                const response = await axios.get('http://localhost:4004/odata/v4/cf/Apps');
+                const response = await axios.get(`${serverUrl}/odata/v4/cf/Apps`);
                 setApps(response.data.value);
+                setLoading(false)
             } catch(error) {
                 setError('Error fetching apps')
+                setLoading(false)
             }
         }
         fetchApps();
     }, []);
 
+    if (loading) {
+        return (
+            <>
+                <h1>Apps</h1>
+                <div>Loading...</div>
+            </>
+        )
+    }
+
+    if (error) {
+        return (
+            <>
+                <h1>Apps</h1>
+                <div>{error}</div>
+            </>
+        )
+    }
     return(
         <>
             <h1>Apps</h1>
-            {error && <div>{error}</div>}
             <List>
                 {apps.map((app, index) => (
                     <StandardListItem key={index} style={{minHeight: "180px", padding: "10px", borderBottom: '2px solid #ccc', borderTop: index === 0 ? '2px solid #ccc' : 'none'}}>
