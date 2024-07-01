@@ -1,11 +1,14 @@
 import React from 'react';
 import './App.css';
-import DisplayApps from './Components/DisplayApps';
+import PageRoutes from './PageRoutes';
+import { BrowserRouter } from 'react-router-dom';
 
 function App() {
   return (
     <div className="App">
-      <DisplayApps />
+      <BrowserRouter>
+        {PageRoutes()}
+      </BrowserRouter>
     </div>
   );
 }

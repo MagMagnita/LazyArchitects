@@ -1,0 +1,16 @@
+import { Route, Routes } from 'react-router-dom'
+import DisplayApps from './Components/DisplayApps'
+import DisplayServiceBindings from './Components/DisplayServiceBindings'
+import DisplayServices from './Components/DisplayServices'
+import Home from './Components/Home'
+
+export default function PageRoutes(){
+    return (
+        <Routes>
+            <Route path='/' element={<Home />}/>
+            <Route path="/Apps" element={<DisplayApps />} />
+            <Route path="/Services" element={<DisplayServices />} />
+            <Route path="/ServiceBindings" element={<DisplayServiceBindings />} />
+        </Routes>
+    )
+}
