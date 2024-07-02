@@ -7,17 +7,14 @@ In this project we want to monitor Apps, services, and their bindings from SAP S
 
 Our Project consists of a CAP Server as Backend and a React App as frontend.
 
-File or Folder | Purpose
----------|----------
-
 ```
 .
 ├── app                     -> Frontend react app
-|   ├── build               -> Build react app ready to be serves by the server
-|   ├── public              -> Static files, containing the index.html
-|   └── src                 -> React app content
-|       └── components      -> Pages and components 
-|
+│   ├── build               -> Build react app ready to be serves by the server
+│   ├── public              -> Static files, containing the index.html
+│   └── src                 -> React app content
+│       └── components      -> Pages and components 
+│
 ├── db                      -> Domain models and data
 ├── srv                     -> Service models and backend code
 ├── mta.yaml                -> Build file
