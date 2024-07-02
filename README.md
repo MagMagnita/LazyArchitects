@@ -6,7 +6,11 @@ It contains these folders and files, following our recommended project layout:
 
 File or Folder | Purpose
 ---------|----------
-`app/` | content for UI frontends goes here
+- app | content for UI frontends goes here (React App)
+    - build | Build react app to be served by cap server
+    - src | react app
+        - components | pages and components go in here
+
 `db/` | your domain models and data go here
 `srv/` | your service models and code go here
 `package.json` | project metadata and configuration
