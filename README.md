@@ -1,4 +1,4 @@
-# Getting Started
+# Welcome
 
 Welcome to Lazy Architects.
 In this project we want to monitor Apps, services, and their bindings from SAP Subaccounts via the Cloudfoundry API and model them so basic SAP solution diagrams.
@@ -21,19 +21,21 @@ Our Project consists of a CAP Server as Backend and a React App as frontend.
 ├── server.js               -> Serves the index.html as entry to react app
 ```
 
-`app/` | content for UI frontends goes here
-`db/` | your domain models and data go here
-`srv/` | your service models and code go here
-`package.json` | project metadata and configuration
-`readme.md` | this getting started guide
+## How to start developing
 
+- Open a new terminal and run `cds watch` to start the backend server
+- Open another terminal and run `cd app` then `npm start` to start the react dev server
+- Now you can still see the CAP application default screen with the endpoints with cds watch and work on the frontend with the react dev server
 
-## Next Steps
-
-- Open a new terminal and run `cds watch`
-- (in VS Code simply choose _**Terminal** > Run Task > cds watch_)
-- Start adding content, for example, a [db/schema.cds](db/schema.cds).
-
+## For production
+- To make the CAP application serve our build react ap do the following steps:
+    - Go to the .env file (`lazyarchitects/.env`) and change the `SERVER_MODE` to `production`
+    - In a new terminal run `cd app` then `npm run build`. This builds the react app and recreates the `/build` folder.
+    - In a new termial run:
+        - `cds watch` (runs server and watches for changes) or 
+        - `cds run` (starts server in current terminal session without automatic restarts on file chnages) or 
+        - `cds start` (runs server detached from current terminal session, often used for deployment scripts)
+        - Idk whats best here wanted to show you all options I think `cds run` suits this scenario best.
 
 ## Learn More
 
