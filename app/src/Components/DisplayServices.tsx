@@ -25,7 +25,7 @@ export default function DisplayServices() {
     useEffect(() => {
         const fetchServices = async () => {
             try {
-                const response = await axios.get(`${serverUrl}/odata/v4/cf/Services`);
+                const response = await axios.get(`${serverUrl}/odata/v4/catalog/Services`);
                 setServices(response.data.value);
                 setLoading(false);
             } catch (error) {
