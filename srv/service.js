@@ -26,14 +26,15 @@
 const cds = require("@sap/cds");
 const { execSync } = require("child_process");
 
+/*
 // Hardcoded credentials for demonstration purposes
 const cfApiUrl = "https://api.cf.eu10.hana.ondemand.com";
 const cfEmail = "xiyang.yang@tum.de"; // add email
-const cfPassword = "Visiondasein841873"; // add password
+const cfPassword = ""; // add password
 const cfSpace = "TUMSS2024";
 const cfOrg = "cf-dts-integration-de";
 
-/*
+
 async function cfLogin() {
   try {
     execSync(
@@ -47,20 +48,25 @@ async function cfLogin() {
   }
 }
 */
+
 module.exports = cds.service.impl(async function () {
   const { Services, Apps, ServiceBindings } = this.entities;
 
   // Log into Cloud Foundry
   //await cfLogin();
+  const cfApi = await cds.connect.to("CF");
 
   this.on("READ", Services, async () => {
     try {
-      const services = JSON.parse(execSync("cf curl /v2/services").toString());
+      const services = await cfApi.get("/v2/services"); 
+
+      //console.log(services);
+
       return services.resources.map((service) => ({
         name: service.entity.label,
-        service: service.entity.service_plans_url, // Adjust according to the actual structure
+        service: service.entity.service_plans_url, 
         plan: service.entity.description,
-        boundApps: service.entity.bindings_url, // Adjust according to the actual structure
+        boundApps: service.entity.bindings_url,
       }));
     } catch (error) {
       console.error("Error fetching services:", error);
@@ -77,7 +83,7 @@ module.exports = cds.service.impl(async function () {
         instances: app.entity.instances,
         memory: app.entity.memory,
         disk: app.entity.disk_quota,
-        urls: app.entity.routes_url, // Adjust according to the actual structure
+        urls: app.entity.routes_url,
       }));
     } catch (error) {
       console.error("Error fetching apps:", error);

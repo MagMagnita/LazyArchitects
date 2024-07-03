@@ -26,20 +26,12 @@ modules:
         properties:
           srv-url: ${default-url}
     requires:
-      - name: cfapi-destination
-      - name: lazyarchitects-db
+      - name: lazyarchitects-destination
       - name: lazyarchitects-auth
 
-  - name: lazyarchitects-db-deployer
-    type: hdb
-    path: gen/db
-    parameters:
-      buildpack: nodejs_buildpack
-    requires:
-      - name: lazyarchitects-db
 resources:
   # we are binding the destination resource to the api
-  - name: cfapi-destination
+  - name: lazyarchitects-destination
     type: org.cloudfoundry.managed-service
     parameters:
       config:
@@ -49,23 +41,19 @@ resources:
           instance:
             existing_destination_policy: update
             destinations:
-              - Name: cfapi
+              - Name: lazyarchitects
                 Type: HTTP
                 Authentication: OAuth2Password
                 ProxyType: Internet
                 URL: https://api.cf.eu10.hana.ondemand.com
                 tokenServiceURL: https://login.cf.eu10.hana.ondemand.com/oauth/token
                 clientId: cf
-                clientSecret:
+                clientSecret: ""
                 User: xiyang.yang@tum.de
                 Password: Visiondasein841873
       service: destination
       service-plan: lite
-  - name: lazyarchitects-db
-    type: com.sap.xs.hdi-container
-    parameters:
-      service: hana
-      service-plan: hdi-shared
+
   - name: lazyarchitects-auth
     type: org.cloudfoundry.managed-service
     parameters:

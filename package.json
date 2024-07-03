@@ -6,6 +6,8 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
+    "@sap-cloud-sdk/http-client": "^3.16.0",
+    "@sap-cloud-sdk/resilience": "^3.16.0",
     "@sap/cds": "^7",
     "@sap/xssec": "^3",
     "axios": "^1.7.2",
@@ -25,7 +27,7 @@
       "CF": {
         "kind": "rest",
         "credentials": {
-          "destination": "cfapi"
+          "destination": "lazyarchitects"
         }
       },
       "[production]": {
