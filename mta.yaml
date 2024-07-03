@@ -25,10 +25,13 @@ modules:
       - name: srv-api # required by consumers of CAP services (e.g. approuter)
         properties:
           srv-url: ${default-url}
-    requires: 
-      - name: cfapi-destination
-resources: # we are binding the destination resource to the api
-  - name: cfapi-destination
+    requires:
+      - name: lazyarchitects-destination
+      - name: lazyarchitects-auth
+
+resources:
+  # we are binding the destination resource to the api
+  - name: lazyarchitects-destination
     type: org.cloudfoundry.managed-service
     parameters:
       config:
@@ -38,15 +41,25 @@ resources: # we are binding the destination resource to the api
           instance:
             existing_destination_policy: update
             destinations:
-              - Name: cfapi
+              - Name: lazyarchitects
                 Type: HTTP
                 Authentication: OAuth2Password
                 ProxyType: Internet
                 URL: https://api.cf.eu10.hana.ondemand.com
                 tokenServiceURL: https://login.cf.eu10.hana.ondemand.com/oauth/token
                 clientId: cf
-                clientSecret:
-                User: Admin
-                Password: Test
+                clientSecret: ""
+                User: xiyang.yang@tum.de
+                Password: Visiondasein841873
       service: destination
       service-plan: lite
+
+  - name: lazyarchitects-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: lazyarchitects-${org}-${space}
+        tenant-mode: dedicated

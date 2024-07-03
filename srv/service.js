@@ -1,12 +1,14 @@
 const cds = require("@sap/cds");
 const { execSync } = require("child_process");
 
+/*
 // Hardcoded credentials for demonstration purposes
 const cfApiUrl = "https://api.cf.eu10.hana.ondemand.com";
 const cfEmail = "kriskokona@gmail.com";
 const cfPassword = "Hamamet2000!";
 const cfSpace = "dev";
 const cfOrg = "cf-dts-integration-de";
+
 
 async function cfLogin() {
   try {
@@ -20,53 +22,27 @@ async function cfLogin() {
     throw error;
   }
 }
+*/
 
 module.exports = cds.service.impl(async function () {
   const { Services, ServiceInstances, Apps, ServiceBindings } = this.entities;
 
   // Log into Cloud Foundry
-  await cfLogin();
+  //await cfLogin();
+  const cfApi = await cds.connect.to("CF");
 
   this.on("READ", Services, async () => {
     try {
-      const services = JSON.parse(execSync("cf curl /v2/services").toString());
-      const serviceInstances = JSON.parse(execSync("cf curl /v2/service_instances").toString());
-      const serviceBindings = JSON.parse(execSync("cf curl /v2/service_bindings").toString());
-      const apps = JSON.parse(execSync("cf curl /v2/apps").toString());
+      const services = await cfApi.get("/v2/services"); 
 
-      const appsMap = apps.resources.reduce((map, app) => {
-        map[app.metadata.guid] = app.entity.name;
-        return map;
-      }, {});
+      //console.log(services);
 
-      const servicesMap = services.resources.reduce((map, service) => {
-        const serviceId = service.metadata.guid;
-        map[serviceId] = {
-          id: serviceId,
-          name: service.entity.label,
-          service: service.entity.service_plans_url,
-          plan: service.entity.description,
-          instances: []
-        };
-        return map;
-      }, {});
-
-      serviceInstances.resources.forEach(instance => {
-        const serviceID = instance.entity.service_guid;
-        if (servicesMap[serviceID]) {
-          const boundApps = serviceBindings.resources
-            .filter(binding => binding.entity.service_instance_guid === instance.metadata.guid)
-            .map(binding => appsMap[binding.entity.app_guid] || "Unknown")
-            .join(', '); 
-
-          servicesMap[serviceID].instances.push({
-            id: instance.metadata.guid,
-            boundApps: boundApps
-          });
-        }
-      });
-
-      return Object.values(servicesMap);
+      return services.resources.map((service) => ({
+        name: service.entity.label,
+        service: service.entity.service_plans_url, 
+        plan: service.entity.description,
+        boundApps: service.entity.bindings_url,
+      }));
     } catch (error) {
       console.error("Error fetching services:", error);
       return [];

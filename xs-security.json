@@ -1,0 +1,41 @@
+{
+  "xsappname": "lazyarchitects",
+  "tenant-mode": "dedicated",
+  "oauth2-configuration": {
+    "system-attributes": [],
+    "credential-types": [
+      "binding-secret",
+      "x509"
+    ],
+    "redirect-uris": [
+      "http://localhost:5000/"
+    ]
+  },
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.USER",
+      "description": "Lazy Architect"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "USER",
+      "description": "User",
+      "scope-references": [
+        "$XSAPPNAME.USER"
+      ],
+      "attribute-references": []
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "LazyArchitect",
+      "description": "User of the Lazy Architect",
+      "role-template-references": [
+        "$XSAPPNAME.USER"
+      ]
+    }
+  ],
+  "authorities-inheritance": false
+}
