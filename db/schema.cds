@@ -13,6 +13,9 @@ entity ServiceInstances: cuid {
     key ID        : String;
     serviceID     : String;
     serviceName   : String;
+    serviceType: String;
+    servicePlan: String;
+    serviceSpace: String;
     boundApps     : String; 
     }
 
@@ -21,6 +24,8 @@ entity Apps: cuid{
     name          : String;
     state         : String;
     instances     : Integer;
+    packageUpdatedAt : String;
+    buildpack     : String;
     memory        : Integer;
     disk          : Integer;
     urls          : String;
