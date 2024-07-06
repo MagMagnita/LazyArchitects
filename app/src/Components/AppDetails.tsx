@@ -29,11 +29,11 @@ export default function AppDetails() {
 
     useEffect(() => {
         const fetchAppDetails = async () => {
-            console.log(`Fetching details for app with name: ${name}`); // Debugging statement
+            console.log(`Fetching details for app with name: ${name}`); 
 
             try {
                 const response = await axios.get(`${serverUrl}/odata/v4/catalog/Apps`);
-                console.log('API Response:', response.data); // Debugging statement
+                console.log('API Response:', response.data); 
 
                 const apps = response.data.value;
                 const app = apps.find((app: AppDetailsProps) => app.name === name);
@@ -46,7 +46,7 @@ export default function AppDetails() {
                 }
                 setLoading(false);
             } catch (error) {
-                console.error('Error fetching app details:', error); // Debugging statement
+                console.error('Error fetching app details:', error); 
                 setError('Error fetching app details');
                 setLoading(false);
             }
