@@ -126,6 +126,9 @@ module.exports = cds.service.impl(async function () {
         map[instance.metadata.guid] = {
           serviceID: instance.entity.service_guid,
           serviceName: instance.entity.name,
+          serviceType: instance.entity.type,
+          servicePlan: instance.entity.service_plan_guid,
+          serviceSpace: instance.entity.space_guid,
         };
         return map;
       }, {});
@@ -143,6 +146,9 @@ module.exports = cds.service.impl(async function () {
           name: app.entity.name,
           state: app.entity.state,
           instances: app.entity.instances,
+          // add packageUpdatedAt, buildpack
+          packageUpdatedAt: app.entity.package_updated_at,
+          buildpack: app.entity.detected_buildpack,
           memory: app.entity.memory,
           disk: app.entity.disk_quota,
           urls: app.entity.routes_url,

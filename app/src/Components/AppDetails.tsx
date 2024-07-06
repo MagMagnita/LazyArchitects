@@ -8,6 +8,9 @@ interface Service {
     ID: string;
     serviceID: string;
     serviceName: string;
+    serviceType: string;
+    servicePlan: string;
+    serviceSpace: string;
 }
 
 interface AppDetailsProps {
@@ -15,6 +18,8 @@ interface AppDetailsProps {
     name: string;
     state: string;
     instances: number;
+    packageUpdatedAt: string;
+    buildpack: string;
     memory: number;
     disk: number;
     urls: string;
@@ -94,19 +99,25 @@ export default function AppDetails() {
                 <div style={{ padding: "3px" }}><strong>Name:</strong> {appDetails.name}</div>
                 <div style={{ padding: "3px" }}><strong>State:</strong> {appDetails.state}</div>
                 <div style={{ padding: "3px" }}><strong>Instances:</strong> {appDetails.instances}</div>
+                <div style={{ padding: "3px" }}><strong>Package Uploaded:</strong> {appDetails.packageUpdatedAt}</div>
+                <div style={{ padding: "3px" }}><strong>Buildpack:</strong> {appDetails.buildpack}</div>
                 <div style={{ padding: "3px" }}><strong>Memory:</strong> {appDetails.memory} MB</div>
                 <div style={{ padding: "3px" }}><strong>Disk:</strong> {appDetails.disk} MB</div>
                 <div style={{ padding: "3px" }}><strong>URLs:</strong> {appDetails.urls}</div>
                 <div style={{ padding: "3px" }}>
-                    <strong>Services:</strong>
+                <strong>Service Instances:</strong>
                     {appDetails.services.length > 0 ? (
-                        <ul style={{ paddingLeft: "20px", margin: 0 }}>
+                        <ul style={{ paddingLeft: "20px", margin: 0, listStyleType: "none"  }}>
                             {appDetails.services.map(service => (
                                 <li key={service.ID} style={{ padding: "3px 0" }}>
-                                    {service.serviceName} (ID: {service.ID})
+                                    <div>{service.serviceName}</div> 
+                                    <div>ID: {service.ID}</div>
+                                    <div>Type: {service.serviceType}</div>
+                                    <div>Service Plan GUID: {service.servicePlan}</div>
                                 </li>
                             ))}
                         </ul>
+
                     ) : (
                         <span>No services bound</span>
                     )}
