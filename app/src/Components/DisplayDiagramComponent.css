@@ -1,0 +1,62 @@
+.diagramPage {
+  height: 95%;
+  margin: 16px;
+}
+
+.diagramContainer {
+  flex-grow: 1;
+  height: auto;
+  width: calc(100vw - 300px);
+}
+
+.sidebar {
+  min-width: 200px !important;
+  border-radius: 15px;
+}
+
+.legend {
+  width: fit-component;
+  height: 100%;
+  border: solid 2px rgb(234, 236, 238);
+  margin: 16px;
+  padding: 24px;
+}
+
+.legendTitle {
+  display: flex;
+  margin: 0;
+  margin-bottom: 8px;
+}
+
+.legendInside {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.legendInside ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-direction: row;
+}
+
+.legendInside ul li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 30%;
+  margin-bottom: 10px;
+}
+
+.lowerBar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
