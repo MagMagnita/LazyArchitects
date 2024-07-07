@@ -24,25 +24,55 @@ async function cfLogin() {
 }
 */
 
+
 module.exports = cds.service.impl(async function () {
   const { Services, ServiceInstances, Apps, ServiceBindings } = this.entities;
 
-  // Log into Cloud Foundry
-  //await cfLogin();
+  // Connect to the Cloud Foundry service
   const cfApi = await cds.connect.to("CF");
 
   this.on("READ", Services, async () => {
     try {
-      const services = await cfApi.get("/v2/services"); 
+      const services = await cfApi.get("/v2/services");
+      const serviceInstances = await cfApi.get("/v2/service_instances");
+      const serviceBindings = await cfApi.get("/v2/service_bindings");
+      const apps = await cfApi.get("/v2/apps");
 
-      //console.log(services);
+      const appsMap = apps.resources.reduce((map, app) => {
+        map[app.metadata.guid] = app.entity.name;
+        return map;
+      }, {});
 
-      return services.resources.map((service) => ({
-        name: service.entity.label,
-        service: service.entity.service_plans_url, 
-        plan: service.entity.description,
-        boundApps: service.entity.bindings_url,
-      }));
+      const servicesMap = services.resources.reduce((map, service) => {
+        const serviceId = service.metadata.guid;
+        map[serviceId] = {
+          ID: serviceId,
+          name: service.entity.label,
+          service: service.entity.service_plans_url,
+          plan: service.entity.description,
+          instances: []
+        };
+        return map;
+      }, {});
+
+      serviceInstances.resources.forEach(instance => {
+        const serviceId = instance.entity.service_guid;
+        if (servicesMap[serviceId]) {
+          const boundApps = serviceBindings.resources
+            .filter(binding => binding.entity.service_instance_guid === instance.metadata.guid)
+            .map(binding => appsMap[binding.entity.app_guid] || "Unknown")
+            .join(', ');
+
+          servicesMap[serviceId].instances.push({
+            ID: instance.metadata.guid,
+            serviceID: serviceId,
+            serviceName: servicesMap[serviceId].name,
+            boundApps: boundApps
+          });
+        }
+      });
+
+      return Object.values(servicesMap);
     } catch (error) {
       console.error("Error fetching services:", error);
       return [];
@@ -51,16 +81,18 @@ module.exports = cds.service.impl(async function () {
 
   this.on("READ", ServiceInstances, async () => {
     try {
-      const serviceInstances = JSON.parse(execSync("cf curl /v2/service_instances").toString());
-      const serviceBindings = JSON.parse(execSync("cf curl /v2/service_bindings").toString());
-      const services = JSON.parse(execSync("cf curl /v2/services").toString());
+      const serviceInstances = await cfApi.get("/v2/service_instances");
+      const serviceBindings = await cfApi.get("/v2/service_bindings");
+      const services = await cfApi.get("/v2/services");
+      const apps = await cfApi.get("/v2/apps");
+
       const servicesMap = services.resources.reduce((map, service) => {
-        map[service.metadata.guid] = service.entity.label; // Map service ID to service name
+        map[service.metadata.guid] = service.entity.label;
         return map;
       }, {});
-      const apps = JSON.parse(execSync("cf curl /v2/apps").toString());
+
       const appsMap = apps.resources.reduce((map, app) => {
-        map[app.metadata.guid] = app.entity.name; // Map app ID to app name
+        map[app.metadata.guid] = app.entity.name;
         return map;
       }, {});
 
@@ -69,13 +101,13 @@ module.exports = cds.service.impl(async function () {
         const boundApps = serviceBindings.resources
           .filter(binding => binding.entity.service_instance_guid === instance.metadata.guid)
           .map(binding => appsMap[binding.entity.app_guid] || "Unknown")
-          .join(', '); 
+          .join(', ');
 
         return {
-          id: instance.metadata.guid,
+          ID: instance.metadata.guid,
           serviceID: serviceID,
           serviceName: servicesMap[serviceID] || "Unknown",
-          boundApps: boundApps, 
+          boundApps: boundApps,
         };
       });
     } catch (error) {
@@ -86,45 +118,77 @@ module.exports = cds.service.impl(async function () {
 
   this.on("READ", Apps, async () => {
     try {
-      const apps = JSON.parse(execSync("cf curl /v2/apps").toString());
-      return apps.resources.map(app => ({
-        id: app.metadata.guid,
-        name: app.entity.name,
-        state: app.entity.state,
-        instances: app.entity.instances,
-        memory: app.entity.memory,
-        disk: app.entity.disk_quota,
-        urls: app.entity.routes_url,
-      }));
+      const apps = await cfApi.get("/v2/apps");
+      const serviceBindings = await cfApi.get("/v2/service_bindings");
+      const serviceInstances = await cfApi.get("/v2/service_instances");
+
+      const serviceInstancesMap = serviceInstances.resources.reduce((map, instance) => {
+        map[instance.metadata.guid] = {
+          serviceID: instance.entity.service_guid,
+          serviceName: instance.entity.name,
+          serviceType: instance.entity.type,
+          servicePlan: instance.entity.service_plan_guid,
+          serviceSpace: instance.entity.space_guid,
+        };
+        return map;
+      }, {});
+
+      const appsMap = apps.resources.reduce((map, app) => {
+        const boundServiceInstances = serviceBindings.resources
+          .filter(binding => binding.entity.app_guid === app.metadata.guid)
+          .map(binding => ({
+            ID: binding.entity.service_instance_guid,
+            ...serviceInstancesMap[binding.entity.service_instance_guid],
+          }));
+
+        map[app.metadata.guid] = {
+          ID: app.metadata.guid,
+          name: app.entity.name,
+          state: app.entity.state,
+          instances: app.entity.instances,
+          // add packageUpdatedAt, buildpack
+          packageUpdatedAt: app.entity.package_updated_at,
+          buildpack: app.entity.detected_buildpack,
+          memory: app.entity.memory,
+          disk: app.entity.disk_quota,
+          urls: app.entity.routes_url,
+          services: boundServiceInstances,
+        };
+        return map;
+      }, {});
+
+      return Object.values(appsMap);
     } catch (error) {
       console.error("Error fetching apps:", error);
       return [];
     }
   });
-
   this.on("READ", ServiceBindings, async () => {
     try {
-      const serviceBindings = JSON.parse(execSync("cf curl /v2/service_bindings").toString());
-      const serviceInstances = JSON.parse(execSync("cf curl /v2/service_instances").toString());
+      const serviceBindings = await cfApi.get("/v2/service_bindings");
+      const serviceInstances = await cfApi.get("/v2/service_instances");
+      const services = await cfApi.get("/v2/services");
+      const apps = await cfApi.get("/v2/apps");
+
       const serviceInstancesMap = serviceInstances.resources.reduce((map, instance) => {
-        map[instance.metadata.guid] = instance.entity.service_guid; // Map instance ID to service ID
+        map[instance.metadata.guid] = instance.entity.service_guid;
         return map;
       }, {});
-      const services = JSON.parse(execSync("cf curl /v2/services").toString());
+
       const servicesMap = services.resources.reduce((map, service) => {
-        map[service.metadata.guid] = service.entity.label; // Map service ID to service name
+        map[service.metadata.guid] = service.entity.label;
         return map;
       }, {});
-      const apps = JSON.parse(execSync("cf curl /v2/apps").toString());
+
       const appsMap = apps.resources.reduce((map, app) => {
-        map[app.metadata.guid] = app.entity.name; // Map app ID to app name
+        map[app.metadata.guid] = app.entity.name;
         return map;
       }, {});
 
       return serviceBindings.resources.map(serviceBinding => {
         const serviceID = serviceInstancesMap[serviceBinding.entity.service_instance_guid];
         return {
-          id: serviceBinding.metadata.guid,
+          ID: serviceBinding.metadata.guid,
           appID: serviceBinding.entity.app_guid,
           appName: appsMap[serviceBinding.entity.app_guid] || "Unknown",
           serviceInstanceID: serviceBinding.entity.service_instance_guid,

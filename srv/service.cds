@@ -2,6 +2,7 @@ using { db } from '../db/schema';
 
 service CatalogService {
     entity Services as projection on db.Services;
+    entity ServiceInstances as projection on db.ServiceInstances;
     entity Apps as projection on db.Apps;
     entity ServiceBindings as projection on db.ServiceBindings;
 }

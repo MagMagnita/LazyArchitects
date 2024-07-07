@@ -1,73 +1,118 @@
 import React, { useState, useEffect } from "react";
-import axios from 'axios';
-import { List, StandardListItem } from '@ui5/webcomponents-react';
+import axios from "axios";
+import {
+  List,
+  StandardListItem,
+  Card,
+  CardHeader,
+  Icon,
+  Title,
+  Bar,
+} from "@ui5/webcomponents-react";
+import { Link } from "react-router-dom";
 
 const serverUrl = process.env.REACT_APP_SERVER_URL;
 
-interface App {
-    name: string;
-    state: string;
-    instances: number;
-    memory: number;
-    disk: number;
-    urls: string;
+interface Service {
+  ID: string;
+  serviceID: string;
+  serviceName: string;
 }
 
-export default function DisplayApps(){
+interface App {
+  ID: string;
+  name: string;
+  state: string;
+  instances: number;
+  memory: number;
+  disk: number;
+  urls: string;
+  services: Service[];
+}
 
-    const [apps, setApps] = useState<App[]>([]);
-    const [error, setError] = useState<string | null>(null);
-    const [loading, setLoading] = useState<boolean>(true);
+export default function DisplayApps() {
+  const [apps, setApps] = useState<App[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
+  useEffect(() => {
+    const fetchApps = async () => {
+      try {
+        const response = await axios.get(`${serverUrl}/odata/v4/catalog/Apps`);
+        setApps(response.data.value);
+        setLoading(false);
+      } catch (error) {
+        setError("Error fetching apps");
+        setLoading(false);
+      }
+    };
+    fetchApps();
+  }, []);
 
-    useEffect(() => {
-        const fetchApps = async () => {
-            try{
-                const response = await axios.get(`${serverUrl}/odata/v4/cf/Apps`);
-                setApps(response.data.value);
-                setLoading(false)
-            } catch(error) {
-                setError('Error fetching apps')
-                setLoading(false)
+  if (loading) {
+    return (
+      <>
+        <h1>Applications</h1>
+        <div>Loading...</div>
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <h1>Apps</h1>
+        <div>{error}</div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Bar design="Header" style={{ marginTop: "20px", marginBottom: "20px" }}>
+        <span>
+          <Title level="H2" style={{marginBottom: "20px"}}>Applications</Title>
+        </span>
+      </Bar>
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          gap: "20px",
+        }}
+      >
+        {apps.map((app, index) => (
+          <Card
+            key={index}
+            header={
+              <CardHeader
+                avatar={<Icon name="person-placeholder" />}
+                status={`${index + 1} of ${apps.length}`}
+                subtitleText={app.state}
+                titleText={app.name}
+              />
             }
-        }
-        fetchApps();
-    }, []);
-
-    if (loading) {
-        return (
-            <>
-                <h1>Apps</h1>
-                <div>Loading...</div>
-            </>
-        )
-    }
-
-    if (error) {
-        return (
-            <>
-                <h1>Apps</h1>
-                <div>{error}</div>
-            </>
-        )
-    }
-    return(
-        <>
-            <h1>Apps</h1>
+            style={{ width: "300px", margin: "10px" }}
+          >
             <List>
-                {apps.map((app, index) => (
-                    <StandardListItem key={index} style={{minHeight: "180px", padding: "10px", borderBottom: '2px solid #ccc', borderTop: index === 0 ? '2px solid #ccc' : 'none'}}>
-                        <div style={{display: "flex", flexDirection: "column", textAlign: "left"}}>
-                        <div style={{padding: "3px"}}><strong>Name:</strong> {app.name}</div>
-                        <div style={{padding: "3px"}}><strong>State:</strong> {app.state}</div>
-                        <div style={{padding: "3px"}}><strong>Instances:</strong> {app.instances}</div>
-                        <div style={{padding: "3px"}}><strong>Memory:</strong> {app.memory} MB</div>
-                        <div style={{padding: "3px"}}><strong>Disk:</strong> {app.disk} MB</div>
-                        <div style={{padding: "3px"}}><strong>URLs:</strong> {app.urls}</div>
-                        </div>
-                    </StandardListItem>
-                ))}
+              <StandardListItem>
+                <Link
+                  to={`/app-details/${app.name}`}
+                  style={{ textDecoration: "none", color: "inherit", }}
+                  title="Click to generate diagrams for this app"
+                >
+                  <Title level="H5">Generate diagram</Title>
+                </Link>
+              </StandardListItem>
+              <StandardListItem>
+                Number of services: {app.services.length}
+              </StandardListItem>
             </List>
-        </>
-    )
+          </Card>
+        ))}
+      </div>
+    </>
+  );
 }
