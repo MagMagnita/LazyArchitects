@@ -1,11 +1,12 @@
 import { Route, Routes } from 'react-router-dom';
-import DisplayApps from './Components/DisplayApps';
+import DisplayApps from './Pages/Home/DisplayApps';
 import DisplayServiceBindings from './Components/DisplayServiceBindings';
 import DisplayServices from './Components/DisplayServices';
 import DisplayServiceInstances from './Components/DisplayServiceInstances';
-import Home from './Components/Home';
-import AppDetails from './Components/AppDetails';
+import Home from './Pages/Home/Home';
+import AppDetails from './Pages/Diagram/AppDetails';
 import DisplayDiagramComponent from './Components/DisplayDiagramComponent';
+import DiagramPage from './Pages/Diagram/DiagramPage';
 
 export default function PageRoutes() {
   return (
@@ -14,7 +15,7 @@ export default function PageRoutes() {
       <Route path='/Services' element={<DisplayServices />} />
       <Route path='/ServiceBindings' element={<DisplayServiceBindings />} />
       <Route path='/ServiceInstances' element={<DisplayServiceInstances />} />
-      <Route path='/app-details/:name' element={<AppDetails />} />
+      <Route path='/DiagramPage/:name' element={<DiagramPage />} />
       <Route path='/DisplayDiagram' element={<DisplayDiagramComponent />} />
     </Routes>
   );

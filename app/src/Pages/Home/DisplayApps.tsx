@@ -71,7 +71,7 @@ export default function DisplayApps() {
     <>
       <Bar design="Header" style={{ marginTop: "20px", marginBottom: "20px" }}>
         <span>
-          <Title level="H2" style={{marginBottom: "20px"}}>Applications</Title>
+          <Title level="H2" style={{marginBottom: "25px"}}>Applications</Title>
         </span>
       </Bar>
 
@@ -99,7 +99,7 @@ export default function DisplayApps() {
             <List>
               <StandardListItem>
                 <Link
-                  to={`/app-details/${app.name}`}
+                  to={`/DiagramPage/${app.name}`}
                   style={{ textDecoration: "none", color: "inherit", }}
                   title="Click to generate diagrams for this app"
                 >
