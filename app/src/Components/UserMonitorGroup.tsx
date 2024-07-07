@@ -1,5 +1,8 @@
 import * as d3 from 'd3';
 import folder from '../assets/svg/folder.svg';
+import customer from '@ui5/webcomponents-icons/dist/v5/customer.svg';
+import desktopMobile from '@ui5/webcomponents-icons/dist/v5/desktop-mobile.svg';
+import './ApplicationDiagramComponent.css';
 
 interface UserMonitorGroupProps {
   svg: d3.Selection<SVGGElement, unknown, null, undefined>;
@@ -14,16 +17,16 @@ export default function UserMonitorGroup({ svg, x, y }: UserMonitorGroupProps) {
     {
       id: 'user',
       name: 'End User',
-      icon: folder,
+      icon: customer,
       x: 40,
       y: 10,
     },
     {
       id: 'application client',
       name: 'Application Clients',
-      icon: folder,
+      icon: desktopMobile,
       x: 40,
-      y: 160,
+      y: 170,
     },
   ];
 
@@ -50,20 +53,35 @@ export default function UserMonitorGroup({ svg, x, y }: UserMonitorGroupProps) {
     .attr('class', 'arrowHead');
 
   // Assuming `group` is your D3 selection for the group element
+  // not sure if gouping is actually necessary here
   const nodeSelection = group
     .selectAll('image')
     .data(nodes)
     .enter()
-    .append('g') // Create a group for each node
+    .append('g')
     .attr('transform', (d) => `translate(${d.x}, ${d.y})`);
 
-  // Appends the images
-  nodeSelection
-    .append('image')
-    .attr('xlink:href', (d) => d.icon)
-    .attr('width', 50)
-    .attr('height', 50);
+  nodes.forEach((node) => {
+    d3.xml(node.icon).then((xml) => {
+      const importedNode = document.importNode(xml.documentElement, true);
+      d3.select(importedNode)
+        .selectAll('*')
+        .each(function () {
+          d3.select(this).attr('fill', '#475E75');
+        });
 
+      d3.select(importedNode)
+        .attr('x', 0)
+        .attr('y', 0)
+        .attr('width', 50)
+        .attr('height', 50)
+        .attr('class', 'icon-color');
+      nodeSelection
+        .filter((d) => d.id === node.id)
+        .node()
+        ?.appendChild(importedNode);
+    });
+  });
   // Appends the text
   nodeSelection
     .append('text')

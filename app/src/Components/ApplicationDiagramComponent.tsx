@@ -5,6 +5,9 @@ import './ApplicationDiagramComponent.css';
 import UserMonitorGroup from './UserMonitorGroup';
 import folder from '../assets/svg/folder.svg';
 import Container from './ContainerTest';
+import Connector from './Connector';
+import home from '@ui5/webcomponents-icons/dist/v5/home.svg';
+import cloud from '@ui5/webcomponents-icons/dist/v5/cloud.svg';
 
 export interface Node {
   id: string;
@@ -42,7 +45,7 @@ export default function ApplicationDiagramComponent({
     const currentNodes = nodes[currentLevel];
     const currentLinks = links[currentLevel];
 
-    UserMonitorGroup({ svg: svg as any, x: 10, y: 100 });
+    UserMonitorGroup({ svg: svg as any, x: 10, y: 60 });
     Container({
       svg: svg as any,
       x: 180,
@@ -51,24 +54,27 @@ export default function ApplicationDiagramComponent({
       height: 500,
       title: 'BTP',
       icon: saplogo,
+      givenClass: 'btpContainer',
     });
     Container({
       svg: svg as any,
       x: 210,
       y: 110,
       width: 390,
-      height: 180,
+      height: 210,
       title: 'Subaccount',
       icon: null,
+      givenClass: 'sub-container',
     });
     Container({
       svg: svg as any,
       x: 210,
-      y: 310,
+      y: 340,
       width: 390,
       height: 180,
       title: 'SAP Cloud Identity Services',
       icon: null,
+      givenClass: 'sub-container',
     });
     Container({
       svg: svg as any,
@@ -77,7 +83,8 @@ export default function ApplicationDiagramComponent({
       width: 280,
       height: 80,
       title: 'On-Premise Solutions',
-      icon: folder,
+      icon: home,
+      givenClass: 'sub-container',
     });
     Container({
       svg: svg as any,
@@ -86,7 +93,8 @@ export default function ApplicationDiagramComponent({
       width: 280,
       height: 80,
       title: '3rd Party Applications',
-      icon: folder,
+      icon: cloud,
+      givenClass: 'sub-container',
     });
     Container({
       svg: svg as any,
@@ -95,7 +103,8 @@ export default function ApplicationDiagramComponent({
       width: 280,
       height: 80,
       title: 'SAP Cloud Solutions',
-      icon: folder,
+      icon: cloud,
+      givenClass: 'sub-container',
     });
     // Draws the arrow head of the link
     svg
@@ -112,24 +121,34 @@ export default function ApplicationDiagramComponent({
       .attr('d', 'M0,-5L10,0L0,5')
       .attr('class', 'arrowHead');
 
-    // Draw connectors within the BTP container
+    // Draws connectors within the BTP container
     links[level].forEach((link) => {
       const fromService = nodes[level].find((s) => s.id === link.from);
       const toService = nodes[level].find((s) => s.id === link.to);
 
-      svg
-        .append('line')
-        .attr('x1', fromService!.x + 25) // Adjust x1 position relative to the container
-        .attr('y1', fromService!.y + 25) // Adjust y1 position relative to the container
-        .attr('x2', toService!.x + 25) // Adjust x2 position relative to the container
-        .attr('y2', toService!.y + 25) // Adjust y2 position relative to the container
-        .attr('stroke', 'black')
-        .attr('stroke-width', 2)
-        .attr('marker-end', 'url(#arrow)'); // Add arrow marker at the end
+      Connector({
+        svg: svg as any,
+        x1: fromService!.x + 25,
+        y1: fromService!.y + 25,
+        x2: toService!.x - 5,
+        y2: toService!.y + 25,
+        annotation: null,
+        type: null,
+      });
+    });
+
+    Connector({
+      svg: svg as any,
+      x1: 115,
+      y1: 150,
+      x2: 220,
+      y2: 245,
+      annotation: 'Auth',
+      type: null,
     });
 
     nodes[level].forEach((node) => {
-      // Append other services to the BTP container
+      // Appends other services to the main canvas
       svg
         .append('image')
         .attr('xlink:href', node.icon)
@@ -143,14 +162,14 @@ export default function ApplicationDiagramComponent({
         .append('text')
         .attr('x', node.x - 10)
         .attr('y', node.y + 70)
-        .attr('class', 'service')
+        .attr('class', 'space')
         .text(node.name);
     });
 
     const legendList = d3.select('#legend-list');
     legendList.selectAll('*').remove();
 
-    // Add legend for services
+    // Adds legend for services
     nodes[level].forEach((node) => {
       const listItem = legendList.append('li');
       listItem
@@ -166,7 +185,7 @@ export default function ApplicationDiagramComponent({
       listItem.append('span').text(` ${node.name} (Service)`);
     });
 
-    // Add legend for connectors
+    // Adds legend for connectors
     const connectorLegendItem = legendList.append('li');
     connectorLegendItem
       .append('svg')

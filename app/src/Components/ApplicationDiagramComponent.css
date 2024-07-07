@@ -46,6 +46,11 @@ header .buttons button:hover {
   stroke-width: 2px;
 }
 
+.icon-color {
+  fill: var(--L0_container-stroke-color);
+  /* stroke: var(--L0_container-stroke-color); */
+}
+
 .service {
   fill: black;
 }

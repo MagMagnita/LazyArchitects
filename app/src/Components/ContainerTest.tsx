@@ -10,6 +10,7 @@ interface ContainerProps {
   height: number;
   title: string;
   icon: string | null;
+  givenClass: string | null;
 }
 
 export default function Container({
@@ -20,6 +21,7 @@ export default function Container({
   height,
   title,
   icon,
+  givenClass,
 }: ContainerProps) {
   const container = svg
     .append('g')
@@ -33,7 +35,7 @@ export default function Container({
     .attr('height', height)
     .attr('rx', 15)
     .attr('ry', 15)
-    .attr('class', 'btpContainer');
+    .attr('class', givenClass);
 
   container
     .append('image')
@@ -41,7 +43,21 @@ export default function Container({
     .attr('x', 20)
     .attr('y', 10)
     .attr('width', 35)
-    .attr('height', 35);
+    .attr('height', 35)
+    .attr('class', 'icon-color'); // Add class for CSS styling;
+
+  if (icon) {
+    d3.xml(icon).then((xml) => {
+      const importedNode = document.importNode(xml.documentElement, true);
+      d3.select(importedNode)
+        .attr('x', 20)
+        .attr('y', 10)
+        .attr('width', 35)
+        .attr('height', 35)
+        .attr('class', 'icon-color'); // Add class for CSS styling
+      container.node()?.appendChild(importedNode); // Append the imported node safely
+    });
+  }
 
   container
     .append('text')
