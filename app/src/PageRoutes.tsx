@@ -4,7 +4,7 @@ import DisplayServiceBindings from './Components/DisplayServiceBindings';
 import DisplayServices from './Components/DisplayServices';
 import DisplayServiceInstances from './Components/DisplayServiceInstances';
 import Home from './Pages/Home/Home';
-import AppDetails from './Pages/Diagram/AppDetails';
+import AppDetails from './Pages/Diagram/DisplayAppDetails';
 import DisplayDiagramComponent from './Components/DisplayDiagramComponent';
 import DiagramPage from './Pages/Diagram/DiagramPage';
 
