@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import {
   List,
   StandardListItem,
@@ -8,8 +8,8 @@ import {
   Icon,
   Title,
   Bar,
-} from "@ui5/webcomponents-react";
-import { Link } from "react-router-dom";
+} from '@ui5/webcomponents-react';
+import { Link } from 'react-router-dom';
 
 const serverUrl = process.env.REACT_APP_SERVER_URL;
 
@@ -42,7 +42,7 @@ export default function DisplayApps() {
         setApps(response.data.value);
         setLoading(false);
       } catch (error) {
-        setError("Error fetching apps");
+        setError('Error fetching apps');
         setLoading(false);
       }
     };
@@ -69,18 +69,20 @@ export default function DisplayApps() {
 
   return (
     <>
-      <Bar design="Header" style={{ marginTop: "20px", marginBottom: "20px" }}>
+      <Bar design='Header' style={{ marginTop: '20px', marginBottom: '20px' }}>
         <span>
-          <Title level="H2" style={{marginBottom: "20px"}}>Applications</Title>
+          <Title level='H2' style={{ marginBottom: '20px' }}>
+            Applications
+          </Title>
         </span>
       </Bar>
 
       <div
         style={{
-          display: "flex",
-          justifyContent: "center",
-          flexWrap: "wrap",
-          gap: "20px",
+          display: 'flex',
+          justifyContent: 'center',
+          flexWrap: 'wrap',
+          gap: '20px',
         }}
       >
         {apps.map((app, index) => (
@@ -88,22 +90,22 @@ export default function DisplayApps() {
             key={index}
             header={
               <CardHeader
-                avatar={<Icon name="person-placeholder" />}
+                avatar={<Icon name='customer' />}
                 status={`${index + 1} of ${apps.length}`}
                 subtitleText={app.state}
                 titleText={app.name}
               />
             }
-            style={{ width: "300px", margin: "10px" }}
+            style={{ width: '300px', margin: '10px' }}
           >
             <List>
               <StandardListItem>
                 <Link
                   to={`/app-details/${app.name}`}
-                  style={{ textDecoration: "none", color: "inherit", }}
-                  title="Click to generate diagrams for this app"
+                  style={{ textDecoration: 'none', color: 'inherit' }}
+                  title='Click to generate diagrams for this app'
                 >
-                  <Title level="H5">Generate diagram</Title>
+                  <Title level='H5'>Generate diagram</Title>
                 </Link>
               </StandardListItem>
               <StandardListItem>

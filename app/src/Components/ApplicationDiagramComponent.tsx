@@ -45,7 +45,7 @@ export default function ApplicationDiagramComponent({
     const currentNodes = nodes[currentLevel];
     const currentLinks = links[currentLevel];
 
-    UserMonitorGroup({ svg: svg as any, x: 10, y: 60 });
+    UserMonitorGroup({ svg: svg as any, x: 10, y: 60 }); //this coponent contains the diagram elemts for end user and client services icon and link
     Container({
       svg: svg as any,
       x: 180,
@@ -78,9 +78,9 @@ export default function ApplicationDiagramComponent({
     });
     Container({
       svg: svg as any,
-      x: 800,
+      x: 670,
       y: 50,
-      width: 280,
+      width: 250,
       height: 80,
       title: 'On-Premise Solutions',
       icon: home,
@@ -88,9 +88,9 @@ export default function ApplicationDiagramComponent({
     });
     Container({
       svg: svg as any,
-      x: 800,
+      x: 670,
       y: 150,
-      width: 280,
+      width: 250,
       height: 80,
       title: '3rd Party Applications',
       icon: cloud,
@@ -98,9 +98,9 @@ export default function ApplicationDiagramComponent({
     });
     Container({
       svg: svg as any,
-      x: 800,
+      x: 670,
       y: 250,
-      width: 280,
+      width: 250,
       height: 80,
       title: 'SAP Cloud Solutions',
       icon: cloud,
@@ -203,7 +203,7 @@ export default function ApplicationDiagramComponent({
 
   return (
     <div>
-      <svg ref={svgRef} width='1200' height='800'></svg>
+      <svg ref={svgRef} width='1000' height='600'></svg>
     </div>
   );
 }
