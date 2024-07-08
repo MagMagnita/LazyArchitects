@@ -23,7 +23,9 @@ Our Project consists of a CAP Server as Backend and a React App as frontend.
 
 ## How to start developing
 
-- Open a new terminal and run `cds watch` to start the backend server
+- Open a new Terminal and login to cloudfoundry with `cf login`
+- Then run `cds bind -2 lazyarchitects-destination`
+- Then run `cds watch --profile hybrid` to start the backend server
 - Open another terminal and run `cd app` then `npm start` to start the react dev server
 - Now you can still see the CAP application default screen with the endpoints with cds watch and work on the frontend with the react dev server
 - In the `lazyarchitects/app/.env` you can check if the address of the backend is correctly set
