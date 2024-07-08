@@ -6,15 +6,15 @@ import { Service } from './DiagramPage';
 // name : string, appDetails : AppDetailsProps | null, error : string | null, loading : boolean
 interface AppDetailsProps {
     appDetailsData : AppDetailsData;
-    error : string | null;
-    loading : boolean;
 }
 
-export default function DisplayAppDetails({appDetailsData, error, loading}: AppDetailsProps) {
+export default function DisplayAppDetails({appDetailsData}: AppDetailsProps) {
 
+    /*
     appDetailsData.services.map(service => (
         console.log("ServiceType: ", service.serviceType)
     ))
+    */
 
     return (
         <div style={{border: '2px solid #ccc' , display: "flex", flexDirection: "column", margin: "25px", padding: "25px", borderRadius: "25px", flexGrow: "1"}}>
@@ -31,8 +31,9 @@ export default function DisplayAppDetails({appDetailsData, error, loading}: AppD
                 <div style={{ padding: "3px", display: "flex", justifyContent: "flex-start" }}><strong style={{ marginRight: "10px"}}>Disk:</strong> {appDetailsData.disk} MB</div>
                 <div style={{ padding: "3px", display: "flex", justifyContent: "flex-start" }}><strong style={{ marginRight: "10px"}}>URLs:</strong> {appDetailsData.urls}</div>
                 <div style={{ padding: "3px", display: "flex", justifyContent: "flex-start" }}><strong style={{ marginRight: "10px"}}>Service Instances:</strong></div>
-                <div>
+                
                     {appDetailsData.services.length > 0 ? (
+                    <div>
                         <ul style={{ marginTop: "0px"}}>
                             {appDetailsData.services.map(service => (
                                 <li key={service.ID} style={{ padding: "10px"}} >
@@ -56,11 +57,12 @@ export default function DisplayAppDetails({appDetailsData, error, loading}: AppD
                                 </li>
                             ))}
                         </ul>
-
-                    ) : (
+                    </div>
+                    ) :(
+                    <div style={{display: "flex", justifyContent: "flex-start", padding: "10px"}}>
                         <span>No services bound</span>
+                    </div>
                     )}
-                </div>
             </div>
         </div>
     );

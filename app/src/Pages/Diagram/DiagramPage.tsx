@@ -96,8 +96,8 @@ export default function DiagramPage(){
     return (
         <>
             <div style={{display: "flex", flexDirection: "row", justifyContent: "space-evenly", marginLeft: "20px", marginRight: "20px"}}>
-                <DisplayAppDetails appDetailsData={appDetailsData}  error={error}  loading={loading} />
-                <Diagram />
+                <DisplayAppDetails appDetailsData={appDetailsData}/>
+                <Diagram appDetailsData={appDetailsData}/>
                 <DiagramSettings />
             </div>
         </>
