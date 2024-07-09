@@ -7,6 +7,8 @@ import {
   Option,
   SideNavigation,
   SideNavigationItem,
+  CardHeader,
+  Card,
 } from '@ui5/webcomponents-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
@@ -67,9 +69,16 @@ export default function DiagramSettings() {
 
   return (
     <>
+    <Card
+        header={
+          <CardHeader
+           
+          />
+        }
+      >
       <div
         style={{
-          border: '2px solid #ccc',
+          
           margin: '25px',
           padding: '25px',
           borderRadius: '25px',
@@ -132,6 +141,7 @@ export default function DiagramSettings() {
           </div>
         </div>
       </div>
+      </Card>
     </>
   );
 }

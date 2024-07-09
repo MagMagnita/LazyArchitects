@@ -1,10 +1,11 @@
-import { useParams } from 'react-router-dom';
-import DisplayAppDetails from './DisplayAppDetails';
-import Diagram from './Diagram';
-import DiagramSettings from './DiagramSettings';
-import axios from 'axios';
-import { useState, useEffect } from 'react';
-import { DiagramProvider } from './DiagramContext';
+import { useParams } from "react-router-dom";
+import DisplayAppDetails from "./DisplayAppDetails";
+import Diagram from "./Diagram";
+import DiagramSettings from "./DiagramSettings";
+import axios from "axios";
+import { useState, useEffect } from "react";
+import { DiagramProvider } from "./DiagramContext";
+import DiagramServiceDetails from "./DiagramServiceDetails";
 
 const serverUrl = process.env.REACT_APP_SERVER_URL;
 
@@ -44,7 +45,7 @@ export default function DiagramPage() {
 
       try {
         const response = await axios.get(`${serverUrl}/odata/v4/catalog/Apps`);
-        console.log('API Response:', response.data);
+        console.log("API Response:", response.data);
 
         const apps = response.data.value;
         const app = apps.find((app: AppDetailsData) => app.name === name);
@@ -53,12 +54,12 @@ export default function DiagramPage() {
           setAppDetailsData(app);
           setError(null);
         } else {
-          setError('App not found');
+          setError("App not found");
         }
         setLoading(false);
       } catch (error) {
-        console.error('Error fetching app details:', error);
-        setError('Error fetching app details');
+        console.error("Error fetching app details:", error);
+        setError("Error fetching app details");
         setLoading(false);
       }
     };
@@ -66,7 +67,7 @@ export default function DiagramPage() {
     if (name) {
       fetchAppDetails();
     } else {
-      setError('No app name provided');
+      setError("No app name provided");
       setLoading(false);
     }
   }, [name]);
@@ -97,29 +98,40 @@ export default function DiagramPage() {
 
   return (
     <>
-      {' '}
+      {" "}
       <DiagramProvider>
         <div
           style={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-evenly',
-            marginLeft: '5px',
-            marginRight: '10px',
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "space-between",
+            marginLeft: "5px",
+            marginRight: "10px",
+            marginBottom: "10px",
+            marginTop:"20px",
           }}
         >
-          <div style={{ flex: '0 1 25%', maxWidth: '22%' }}>
-            {' '}
-            <DisplayAppDetails appDetailsData={appDetailsData} />
-          </div>
-          <div style={{ flex: '0 1 60%', maxWidth: '60%' }}>
-            {' '}
+          <div style={{ flex: "0 1 70%", maxWidth: "70%", marginLeft:"20px" }}>
             <Diagram appDetailsData={appDetailsData} />
           </div>
-          <div style={{ flex: '0 1 15%', maxWidth: '18%' }}>
-            {' '}
+          <div style={{ flex: "0 1 30%", maxWidth: "25%", marginLeft: "5px", marginRight:"20px" }}>
             <DiagramSettings />
           </div>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "center",
+            marginLeft: "5px",
+            marginRight: "10px",
+          }}
+        >
+          <div style={{ flex: "1 1 100%", maxWidth: "100%",  marginLeft: "20px",
+            marginRight: "20px", }}>
+            <DiagramServiceDetails services={appDetailsData.services} />
+          </div>
+          
         </div>
       </DiagramProvider>
     </>
