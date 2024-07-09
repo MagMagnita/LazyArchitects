@@ -14,10 +14,24 @@ entity ServiceInstances: cuid {
     serviceID     : String;
     serviceName   : String;
     serviceType: String;
-    servicePlan: String;
-    serviceSpace: String;
+    servicePlanID: String;
+    serviceSpaceID: String;
     boundApps     : String; 
     }
+
+entity ServicePlan: cuid {
+    key ID        : String;
+    name          : String;
+    free          : Boolean;
+    instances     : Association to many ServiceInstances;
+}
+
+entity Spaces: cuid {
+    key ID        : String;
+    name          : String;
+    organization      : String;
+    applications: Association to many Apps;
+}
 
 entity Apps: cuid{
     key ID        : Integer;

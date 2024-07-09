@@ -26,7 +26,7 @@ async function cfLogin() {
 
 
 module.exports = cds.service.impl(async function () {
-  const { Services, ServiceInstances, Apps, ServiceBindings } = this.entities;
+  const { Services, ServiceInstances, Apps, ServiceBindings, ServicePlan, Spaces } = this.entities;
 
   // Connect to the Cloud Foundry service
   const cfApi = await cds.connect.to("CF");
@@ -107,6 +107,9 @@ module.exports = cds.service.impl(async function () {
           ID: instance.metadata.guid,
           serviceID: serviceID,
           serviceName: servicesMap[serviceID] || "Unknown",
+          serviceType: instance.entity.type,
+          servicePlanID: instance.entity.service_plan_guid,
+          serviceSpaceID: instance.entity.space_guid,
           boundApps: boundApps,
         };
       });
@@ -115,6 +118,79 @@ module.exports = cds.service.impl(async function () {
       return [];
     }
   });
+
+
+  this.on("READ", ServicePlan, async () => {
+    try {
+      const servicePlans = await cfApi.get("/v2/service_plans");
+      const serviceInstances = await cfApi.get("/v2/service_instances");
+      
+  
+      const planMap = servicePlans.resources.reduce((map, plan) => {
+        const boundServiceInstances = serviceInstances.resources
+          .filter(instance => instance.entity.service_plan_guid === plan.metadata.guid)
+          .map(instance => ({
+            ID: instance.metadata.guid,
+            serviceID: instance.entity.service_guid,
+            serviceName: instance.entity.name,
+            serviceType: instance.entity.type,
+            servicePlanID: instance.entity.service_plan_guid,
+            serviceSpaceID: instance.entity.space_guid
+          }));
+  
+        map[plan.metadata.guid] = {
+          ID: plan.metadata.guid,
+          name: plan.entity.name,
+          free: plan.entity.free,
+          instances: boundServiceInstances
+        };
+        return map;
+      }, {});
+  
+      return Object.values(planMap);
+    } catch (error) {
+      console.error("Error fetching service plans:", error);
+      return [];
+    }
+  });
+  
+
+  this.on("READ", Spaces, async () => {
+    try {
+      const spacesResponse = await cfApi.get("/v2/spaces");
+
+      const orgPromises = spacesResponse.resources.map(space =>
+        cfApi.get(`/v2/organizations/${space.entity.organization_guid}`)
+      );
+      const organizations = await Promise.all(orgPromises);
+
+      const orgMap = organizations.reduce((map, org) => {
+        map[org.metadata.guid] = org.entity.name;
+        return map;
+      }, {});
+
+      const appPromises = spacesResponse.resources.map(space =>
+        cfApi.get(`/v2/spaces/${space.metadata.guid}/apps`)
+      );
+      const applications = await Promise.all(appPromises);
+
+      const spaces = spacesResponse.resources.map((space, index) => ({
+        ID: space.metadata.guid,
+        name: space.entity.name,
+        organization: orgMap[space.entity.organization_guid],
+        applications: applications[index].resources.map(app => ({
+          guid: app.metadata.guid,
+          name: app.entity.name
+        }))
+      }));
+
+      return spaces;
+    } catch (error) {
+      console.error("Error fetching spaces and related data:", error);
+      return [];
+    }
+  });
+
 
   this.on("READ", Apps, async () => {
     try {
@@ -146,7 +222,6 @@ module.exports = cds.service.impl(async function () {
           name: app.entity.name,
           state: app.entity.state,
           instances: app.entity.instances,
-          // add packageUpdatedAt, buildpack
           packageUpdatedAt: app.entity.package_updated_at,
           buildpack: app.entity.detected_buildpack,
           memory: app.entity.memory,
@@ -163,6 +238,8 @@ module.exports = cds.service.impl(async function () {
       return [];
     }
   });
+
+
   this.on("READ", ServiceBindings, async () => {
     try {
       const serviceBindings = await cfApi.get("/v2/service_bindings");
