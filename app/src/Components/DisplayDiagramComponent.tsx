@@ -247,7 +247,7 @@ export default function DisplayDiagramComponent() {
         <Button design='Default' onClick={handleExport}>
           Export Diagram
         </Button>
-
+       
         <Dialog
           open={openDialog}
           onAfterClose={handleDialogClose}

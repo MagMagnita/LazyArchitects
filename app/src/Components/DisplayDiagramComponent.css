@@ -10,7 +10,7 @@
 }
 
 .sidebar {
-  min-width: 200px !important;
+  min-width: inherit;
   border-radius: 15px;
 }
 
@@ -39,7 +39,7 @@
   padding: 0;
   margin: 0;
   display: flex;
-  width: 100%;
+  width: inherit;
   flex-wrap: wrap;
   justify-content: flex-start;
   align-items: flex-start;
