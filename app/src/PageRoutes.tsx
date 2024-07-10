@@ -10,11 +10,11 @@ import DiagramPage from './Pages/Diagram/DiagramPage';
 export default function PageRoutes() {
   return (
     <Routes>
-      <Route path='/' element={<Home />} />
+      <Route path='/' element={<DiagramPage />} />
       <Route path='/Services' element={<DisplayServices />} />
       <Route path='/ServiceBindings' element={<DisplayServiceBindings />} />
       <Route path='/ServiceInstances' element={<DisplayServiceInstances />} />
-      <Route path='/DiagramPage/:name' element={<DiagramPage />} />
+      {/* <Route path='/DiagramPage/:name' element={<DiagramPage />} /> */}
     </Routes>
   );
 }
