@@ -15,14 +15,22 @@ import jsPDF from 'jspdf';
 import { useDiagram } from './DiagramContext';
 import '../../Components/DisplayDiagramComponent.css';
 
-export default function DiagramSettings() {
-  const [currentLevel, setCurrentLevel] = useState('L0');
+interface DiagramSettingsProps {
+  onDetailLevelChange: (level: 'L0' | 'L1' | 'L2') => void;
+  currentDetailLevel: 'L0' | 'L1' | 'L2';
+}
+
+export default function DiagramSettings({
+  onDetailLevelChange,
+  currentDetailLevel,
+}: DiagramSettingsProps) {
   const [openDialog, setOpenDialog] = useState(false);
   const [fileType, setFileType] = useState('png');
   const diagramRef = useDiagram();
 
   const handleLevelChange = (event: any) => {
-    setCurrentLevel(event.detail.item.text);
+    const selectedLevel = event.detail.item.text as 'L0' | 'L1' | 'L2';
+    onDetailLevelChange(selectedLevel);
   };
 
   const handleExport = () => {
@@ -86,9 +94,11 @@ export default function DiagramSettings() {
         const email = 'recipient@example.com';
         const subject = 'Shared Diagram';
         const body = `Please find the attached diagram:<br><br><img src="data:image/png;base64,${base64Image}">`;
-        
-        const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        
+
+        const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(
+          subject
+        )}&body=${encodeURIComponent(body)}`;
+
         window.location.href = mailtoLink;
       });
     }
@@ -98,22 +108,60 @@ export default function DiagramSettings() {
     <>
       <Card header={<CardHeader />}>
         <div style={{ margin: '25px', padding: '25px', borderRadius: '25px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', paddingBottom: '10px' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-start',
+              paddingBottom: '10px',
+            }}
+          >
             <Title level='H3'>Settings</Title>
-            <div style={{ width: 'inherit', display: 'flex', flexDirection: 'column' }}>
+            <div
+              style={{
+                width: 'inherit',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
               <h4 style={{ margin: '20px 0' }}>Select Granularity Level</h4>
-              <SideNavigation className='sidebar' onSelectionChange={handleLevelChange}>
-                <SideNavigationItem text='L0' />
-                <SideNavigationItem text='L1' />
+              <SideNavigation
+                className='sidebar'
+                onSelectionChange={handleLevelChange}
+              >
+                <SideNavigationItem
+                  text='L0'
+                  selected={currentDetailLevel === 'L0'}
+                />
+                <SideNavigationItem
+                  text='L1'
+                  selected={currentDetailLevel === 'L1'}
+                />
+                <SideNavigationItem
+                  text='L2'
+                  selected={currentDetailLevel === 'L2'}
+                />
               </SideNavigation>
 
-              <Button design='Emphasized' onClick={handleExport} style={{ margin: '20px 0' }}>
+              <Button
+                design='Emphasized'
+                onClick={handleExport}
+                style={{ margin: '20px 0' }}
+              >
                 Export Diagram
               </Button>
-              <Button design='Emphasized' onClick={handleShare} style={{ margin: '5px 0' }}>
+              <Button
+                design='Emphasized'
+                onClick={handleShare}
+                style={{ margin: '5px 0' }}
+              >
                 Share Diagram
               </Button>
-              <Dialog open={openDialog} onAfterClose={handleDialogClose} headerText='Export Diagram'>
+              <Dialog
+                open={openDialog}
+                onAfterClose={handleDialogClose}
+                headerText='Export Diagram'
+              >
                 <div style={{ padding: '16px' }}>
                   <Select valueState='None' onChange={handleFileTypeChange}>
                     <Option value='png'>PNG</Option>
