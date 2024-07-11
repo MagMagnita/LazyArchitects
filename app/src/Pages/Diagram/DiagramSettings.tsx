@@ -126,6 +126,11 @@ export default function DiagramSettings({
             >
               <h4 style={{ margin: '20px 0' }}>Select Granularity Level</h4>
               <SideNavigation
+              style={{
+                width: 'inherit',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
                 className='sidebar'
                 onSelectionChange={handleLevelChange}
               >
