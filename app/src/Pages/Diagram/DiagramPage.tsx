@@ -208,15 +208,15 @@ export default function DiagramPage() {
       <div
         style={{
           display: 'flex',
+          justifyContent: 'center',
           flexDirection: 'row',
-          justifyContent: 'space-between',
           marginLeft: '5px',
           marginRight: '10px',
           marginBottom: '10px',
           marginTop: '20px',
         }}
       >
-        <div style={{ flex: '0 1 70%', maxWidth: '70%', marginLeft: '20px' }}>
+        <div style={{ flex: '0 1 70%', maxWidth: '1000px', marginLeft: '20px' }}>
           <Diagram
             spaceDetailsData={spaces}
             detailLevel={detailLevel}
@@ -229,9 +229,10 @@ export default function DiagramPage() {
         <div
           style={{
             flex: '0 1 30%',
-            maxWidth: '25%',
+            maxWidth: '600px',
             marginLeft: '5px',
             marginRight: '20px',
+            
           }}
         >
           <DiagramSettings
@@ -253,7 +254,7 @@ export default function DiagramPage() {
           <div
             style={{
               flex: '1 1 100%',
-              maxWidth: '100%',
+              maxWidth: '1610px',
               marginLeft: '20px',
               marginRight: '20px',
             }}
