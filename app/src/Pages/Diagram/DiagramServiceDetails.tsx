@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Button, Card, CardHeader, Popover } from '@ui5/webcomponents-react';
 import { Service } from './DiagramPage';
 
@@ -9,19 +9,17 @@ interface DiagramServiceDetailsProps {
 const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
   services,
 }) => {
-  const popoverRef = useRef(null);
+  const [expandedServiceIds, setExpandedServiceIds] = useState<string[]>([]);
 
-  const handleButtonClick = () => {
-    if (popoverRef.current) {
-      const button = document.getElementById('openPopoverBtn');
-      if (button) {
-        // Use the native element method
-        (popoverRef.current as any).showAt(button);
-      }
-    }
+  const handleExpandClick = (serviceId: string) => {
+    setExpandedServiceIds((prev) =>
+      prev.includes(serviceId)
+        ? prev.filter((id) => id !== serviceId)
+        : [...prev, serviceId]
+    );
   };
 
-  // console.log('Services:', services);
+  console.log('Services:', services);
 
   return (
     <Card
@@ -34,56 +32,9 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
           }}
         >
           <CardHeader titleText='Service Instances' />
-          <Button id='openPopoverBtn' onClick={handleButtonClick}>
-            Service Details
-          </Button>
         </div>
       }
     >
-      <Popover
-        ref={popoverRef}
-        className='footerPartNoPadding'
-        headerText={`Service Details`}
-        horizontalAlign='Center'
-        opener='openPopoverBtn'
-        placementType='Right'
-        verticalAlign='Center'
-      >
-        {services.length > 0 ? (
-          services.map((service) => (
-            <div
-              key={service.ID}
-              style={{
-                padding: '10px',
-                borderBottom: '1px solid #ddd',
-              }}
-            >
-              <div style={{ padding: '3px 0' }}>
-                <strong>ID:</strong> {service.ID}
-              </div>
-              <div style={{ padding: '3px 0' }}>
-                <strong>Service ID:</strong> {service.serviceID}
-              </div>
-              <div style={{ padding: '3px 0' }}>
-                <strong>Name:</strong> {service.serviceName}
-              </div>
-              <div style={{ padding: '3px 0' }}>
-                <strong>Type:</strong> {service.serviceType}
-              </div>
-              <div style={{ padding: '3px 0' }}>
-                <strong>Plan:</strong> {service.servicePlan}
-              </div>
-              <div style={{ padding: '3px 0' }}>
-                <strong>Space:</strong> {service.serviceSpace}
-              </div>
-            </div>
-          ))
-        ) : (
-          <div style={{ padding: '10px', textAlign: 'center', color: '#888' }}>
-            <span>No services bound</span>
-          </div>
-        )}
-      </Popover>
       <div
         style={{
           display: 'flex',
@@ -109,9 +60,79 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
               }}
             >
               {service.serviceName !== undefined && (
-                <div style={{ padding: '3px 0', display: 'flex' }}>
-                  <strong style={{ width: '120px' }}>Name:</strong>
-                  {service.serviceName}
+                <div
+                  style={{
+                    padding: '3px 0',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: '3px 0',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <div>
+                      {' '}
+                      <strong>Name: </strong>
+                      {service.serviceName}
+                    </div>
+                    <div>
+                      {' '}
+                      {expandedServiceIds.includes(service.ID) ? (
+                        <Button
+                          design='Transparent'
+                          onClick={() => handleExpandClick(service.ID)}
+                          icon='navigation-up-arrow'
+                        >
+                          Collapse
+                        </Button>
+                      ) : (
+                        <Button
+                          design='Transparent'
+                          onClick={() => handleExpandClick(service.ID)}
+                          icon='navigation-down-arrow'
+                        >
+                          Expand
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {expandedServiceIds.includes(service.ID) && (
+                    <div
+                      style={{
+                        padding: '3px 0',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'flex-start',
+                      }}
+                    >
+                      <div style={{ padding: '3px 0' }}>
+                        <strong>ID:</strong> {service.ID}
+                      </div>
+                      <div style={{ padding: '3px 0' }}>
+                        <strong>Service ID:</strong> {service.serviceID}
+                      </div>
+                      <div style={{ padding: '3px 0' }}>
+                        <strong>Name:</strong> {service.serviceName}
+                      </div>
+                      <div style={{ padding: '3px 0' }}>
+                        <strong>Type:</strong> {service.serviceType}
+                      </div>
+                      <div style={{ padding: '3px 0' }}>
+                        <strong>Plan:</strong>{' '}
+                        {service.servicePlanID[0].servicePlanName}
+                      </div>
+                      <div style={{ padding: '3px 0' }}>
+                        <strong>Paid:</strong>{' '}
+                        {service.servicePlanID[0].isFree ? 'No' : 'Yes'}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

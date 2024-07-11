@@ -598,14 +598,17 @@ export default function Diagram({
                                 style={{ padding: '10px', width: '100px' }}
                               >
                                 <PlaceholderService width={50} height={50} />
-                                {service.serviceName === undefined ? (
+                                {service.serviceName ? (
                                   <div style={{ padding: '10px' }}>
-                                    undefined
+                                    {service.serviceName.split('-').length > 2
+                                      ? `${
+                                          service.serviceName.split('-')[2]
+                                        } service`
+                                      : service.serviceName}
                                   </div>
                                 ) : (
                                   <div style={{ padding: '10px' }}>
-                                    {service.serviceName.split('-')[2] +
-                                      ' service'}
+                                    undefined
                                   </div>
                                 )}
                               </div>

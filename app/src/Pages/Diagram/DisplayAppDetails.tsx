@@ -115,7 +115,7 @@ export default function DisplayAppDetails({ appDetailsData }: AppDetailsProps) {
           <strong style={{ marginRight: '10px' }}>URLs:</strong>{' '}
           {appDetailsData.urls}
         </div>
-        <div
+        {/* <div
           style={{
             padding: '3px',
             display: 'flex',
@@ -189,7 +189,7 @@ export default function DisplayAppDetails({ appDetailsData }: AppDetailsProps) {
                     </div>
                   )}
 
-                  {service.servicePlan === undefined ? (
+                  {service.servicePlanID === undefined ? (
                     <div
                       style={{
                         padding: '3px',
@@ -213,11 +213,11 @@ export default function DisplayAppDetails({ appDetailsData }: AppDetailsProps) {
                       <strong style={{ marginRight: '10px' }}>
                         Service Plan GUID:
                       </strong>
-                      {service.servicePlan}
+                      {service.servicePlanID[0].ID}
                     </div>
                   )}
 
-                  {service.serviceSpace === undefined ? (
+                  {service.serviceSpaceID === undefined ? (
                     <div
                       style={{
                         padding: '3px',
@@ -237,7 +237,7 @@ export default function DisplayAppDetails({ appDetailsData }: AppDetailsProps) {
                       }}
                     >
                       <strong style={{ marginRight: '10px' }}>Space:</strong>
-                      {service.serviceSpace}
+                      {service.serviceSpaceID}
                     </div>
                   )}
                 </li>
@@ -254,7 +254,7 @@ export default function DisplayAppDetails({ appDetailsData }: AppDetailsProps) {
           >
             <span>No services bound</span>
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );

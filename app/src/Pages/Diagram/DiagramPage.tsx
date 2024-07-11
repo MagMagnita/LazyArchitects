@@ -11,8 +11,9 @@ const serverUrl = process.env.REACT_APP_SERVER_URL;
 
 export interface ServicePlanData {
   ID: string;
-  name: string;
-  free: boolean;
+  servicePlanName: string;
+  isFree: boolean;
+  servicePlanID: string;
   instances: Service[];
 }
 
@@ -21,8 +22,8 @@ export interface Service {
   serviceID: string;
   serviceName: string;
   serviceType: string;
-  servicePlan: string;
-  serviceSpace: string;
+  servicePlanID: ServicePlanData[];
+  serviceSpaceID: string;
 }
 
 export interface AppDetailsData {
@@ -145,6 +146,10 @@ export default function DiagramPage() {
     }
   }, [selectedAppName]);
 
+  useEffect(() => {
+    console.log('Updated appDetailsData:', appDetailsData);
+  }, [appDetailsData]);
+
   // useEffect(() => {
   //   const fetchServicePlanDetails = async () => {
   //     console.log('Fetching service plan details');
@@ -208,60 +213,74 @@ export default function DiagramPage() {
       <div
         style={{
           display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginLeft: '5px',
-          marginRight: '10px',
-          marginBottom: '10px',
-          marginTop: '20px',
+          flexDirection: 'column',
+          height: 'calc(100vh - 52px)', // Assuming the header height is 50px
+          margin: '0 auto', // Centering the content
+          backgroundColor: 'lightgray',
+          // justifyContent: 'space-evenly',
+          //alignItems: 'center',
         }}
       >
-        <div style={{ flex: '0 1 70%', maxWidth: '70%', marginLeft: '20px' }}>
-          <Diagram
-            spaceDetailsData={spaces}
-            detailLevel={detailLevel}
-            onAppSelect={handleAppSelection}
-            onSpaceSelect={handleSpaceSelection}
-            selectedApp={appDetailsData}
-            selectedSpaceId={selectedSpaceId}
-          />
-        </div>
-        <div
-          style={{
-            flex: '0 1 30%',
-            maxWidth: '25%',
-            marginLeft: '5px',
-            marginRight: '20px',
-          }}
-        >
-          <DiagramSettings
-            currentDetailLevel={detailLevel}
-            onDetailLevelChange={handleDetailLevelChange}
-          />
-        </div>
-      </div>
-      {appDetailsData && detailLevel === 'L2' && (
         <div
           style={{
             display: 'flex',
             flexDirection: 'row',
-            justifyContent: 'center',
+            justifyContent: 'space-between',
             marginLeft: '5px',
             marginRight: '10px',
+            marginBottom: '10px',
+            marginTop: '20px',
           }}
         >
           <div
+            style={{ flex: '0 1 80%', maxWidth: '1400px', marginLeft: '20px' }}
+          >
+            <Diagram
+              spaceDetailsData={spaces}
+              detailLevel={detailLevel}
+              onAppSelect={handleAppSelection}
+              onSpaceSelect={handleSpaceSelection}
+              selectedApp={appDetailsData}
+              selectedSpaceId={selectedSpaceId}
+            />
+          </div>
+          <div
             style={{
-              flex: '1 1 100%',
-              maxWidth: '100%',
-              marginLeft: '20px',
+              flex: '0 1 30%',
+              maxWidth: '300px',
+              marginLeft: '5px',
               marginRight: '20px',
             }}
           >
-            <DiagramServiceDetails services={appDetailsData.services} />
+            <DiagramSettings
+              currentDetailLevel={detailLevel}
+              onDetailLevelChange={handleDetailLevelChange}
+            />
           </div>
         </div>
-      )}
+        {appDetailsData && detailLevel === 'L2' && (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              marginLeft: '5px',
+              marginRight: '10px',
+            }}
+          >
+            <div
+              style={{
+                flex: '1 1 100%',
+                maxWidth: '100%',
+                marginLeft: '20px',
+                marginRight: '20px',
+              }}
+            >
+              <DiagramServiceDetails services={appDetailsData.services} />
+            </div>
+          </div>
+        )}
+      </div>
     </DiagramProvider>
   );
 }
