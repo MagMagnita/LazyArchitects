@@ -77,7 +77,7 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
                   >
                     <div>
                       {' '}
-                      <strong>Name: </strong>
+                      <strong>Service Instance Name: </strong>
                       {service.serviceName}
                     </div>
                     <div>
@@ -116,6 +116,9 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
                       </div>
                       <div style={{ padding: '3px 0' }}>
                         <strong>Service ID:</strong> {service.serviceID}
+                      </div>
+                      <div style={{ padding: '3px 0' }}>
+                        <strong>Service Name:</strong> ???
                       </div>
                       <div style={{ padding: '3px 0' }}>
                         <strong>Name:</strong> {service.serviceName}
