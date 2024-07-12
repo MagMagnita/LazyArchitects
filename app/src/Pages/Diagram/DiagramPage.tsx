@@ -14,11 +14,12 @@ export interface ServicePlanData {
   servicePlanName: string;
   isFree: boolean;
   servicePlanID: string;
-  instances: Service[];
+  instances: ServiceInstanceDetails[];
 }
 
-export interface Service {
+export interface ServiceInstanceDetails {
   ID: string;
+  serviceInstanceName: string;
   serviceID: string;
   serviceName: string;
   serviceType: string;
@@ -36,7 +37,7 @@ export interface AppDetailsData {
   memory: number;
   disk: number;
   urls: string;
-  services: Service[];
+  services: ServiceInstanceDetails[];
 }
 
 export interface SpaceDetailsData {
@@ -82,6 +83,7 @@ export default function DiagramPage() {
         }
 
         // Assume all spaces belong to the same organization and get the organization name from the first space
+        //TODO: doublecheck this because it might not be the correct logic
         const orgName = spacesData[0].organization;
         const allBelongToSameOrg = spacesData.every(
           (space: SpaceDetailsData) => space.organization === orgName
@@ -213,12 +215,12 @@ export default function DiagramPage() {
       <div
         style={{
           display: 'flex',
+          boxSizing: 'border-box',
           flexDirection: 'column',
-          height: 'calc(100vh - 52px)', // Assuming the header height is 50px
-          margin: '0 auto', // Centering the content
-          backgroundColor: 'lightgray',
-          // justifyContent: 'space-evenly',
-          //alignItems: 'center',
+          height: 'calc(100vh - 52px)', // this is the height of the header
+          margin: '0 auto',
+          backgroundColor: '#f7f7f7',
+          padding: '16px', // consistent padding
         }}
       >
         <div
@@ -226,36 +228,61 @@ export default function DiagramPage() {
             display: 'flex',
             flexDirection: 'row',
             justifyContent: 'space-between',
-            marginLeft: '5px',
-            marginRight: '10px',
-            marginBottom: '10px',
-            marginTop: '20px',
+            flexGrow: 1,
           }}
         >
           <div
-            style={{ flex: '0 1 80%', maxWidth: '1400px', marginLeft: '20px' }}
+            style={{
+              flex: '1',
+              marginRight: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
           >
-            <Diagram
-              spaceDetailsData={spaces}
-              detailLevel={detailLevel}
-              onAppSelect={handleAppSelection}
-              onSpaceSelect={handleSpaceSelection}
-              selectedApp={appDetailsData}
-              selectedSpaceId={selectedSpaceId}
-            />
+            <div
+              style={{
+                flexGrow: 1,
+                backgroundColor: '#ffffff',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                padding: '16px',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <Diagram
+                spaceDetailsData={spaces}
+                detailLevel={detailLevel}
+                onAppSelect={handleAppSelection}
+                onSpaceSelect={handleSpaceSelection}
+                selectedApp={appDetailsData}
+                selectedSpaceId={selectedSpaceId}
+              />
+            </div>
           </div>
           <div
             style={{
-              flex: '0 1 30%',
-              maxWidth: '300px',
-              marginLeft: '5px',
-              marginRight: '20px',
+              flex: '0 0 300px',
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
-            <DiagramSettings
-              currentDetailLevel={detailLevel}
-              onDetailLevelChange={handleDetailLevelChange}
-            />
+            <div
+              style={{
+                flexGrow: 1,
+                backgroundColor: '#ffffff',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                padding: '16px',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <DiagramSettings
+                currentDetailLevel={detailLevel}
+                onDetailLevelChange={handleDetailLevelChange}
+              />
+            </div>
           </div>
         </div>
         {appDetailsData && detailLevel === 'L2' && (
@@ -264,16 +291,17 @@ export default function DiagramPage() {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'center',
-              marginLeft: '5px',
-              marginRight: '10px',
+              marginTop: '16px',
             }}
           >
             <div
               style={{
-                flex: '1 1 100%',
-                maxWidth: '100%',
-                marginLeft: '20px',
-                marginRight: '20px',
+                flex: '1',
+                maxWidth: 'calc(100% - 32px)', // to ensure it doesn't overflow
+                backgroundColor: '#ffffff',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                padding: '16px',
               }}
             >
               <DiagramServiceDetails services={appDetailsData.services} />

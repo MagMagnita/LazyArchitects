@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { Button, Card, CardHeader, Popover } from '@ui5/webcomponents-react';
-import { Service } from './DiagramPage';
+import { ServiceInstanceDetails } from './DiagramPage';
 
 interface DiagramServiceDetailsProps {
-  services: Service[];
+  services: ServiceInstanceDetails[];
 }
 
 const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
@@ -55,8 +55,12 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
                 background: '#fff',
                 display: 'flex',
                 flexDirection: 'column',
-                marginBottom: '30px',
-                marginLeft: '20px',
+                margin: '0 20px 20px 20px',
+                transition: 'height 0.3s ease',
+                height: expandedServiceIds.includes(service.ID)
+                  ? 'auto'
+                  : '50px', // Fixed height for non-expanded state
+                overflow: 'hidden',
               }}
             >
               {service.serviceName !== undefined && (
@@ -78,7 +82,7 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
                     <div>
                       {' '}
                       <strong>Service Instance Name: </strong>
-                      {service.serviceName}
+                      {service.serviceInstanceName}
                     </div>
                     <div>
                       {' '}
@@ -109,6 +113,11 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'flex-start',
+                        maxHeight: expandedServiceIds.includes(service.ID)
+                          ? '300px'
+                          : '0',
+                        overflow: 'hidden',
+                        transition: 'max-height 0.3s ease',
                       }}
                     >
                       <div style={{ padding: '3px 0' }}>
@@ -118,10 +127,7 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
                         <strong>Service ID:</strong> {service.serviceID}
                       </div>
                       <div style={{ padding: '3px 0' }}>
-                        <strong>Service Name:</strong> ???
-                      </div>
-                      <div style={{ padding: '3px 0' }}>
-                        <strong>Name:</strong> {service.serviceName}
+                        <strong> Service Name:</strong> {service.serviceName}
                       </div>
                       <div style={{ padding: '3px 0' }}>
                         <strong>Type:</strong> {service.serviceType}
