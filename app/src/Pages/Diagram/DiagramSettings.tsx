@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Button,
   Dialog,
@@ -13,20 +13,86 @@ import {
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { useDiagram } from './DiagramContext';
+import axios from 'axios';
 import '../../Components/DisplayDiagramComponent.css';
+
+const serverUrl = process.env.REACT_APP_SERVER_URL;
+
+export interface ServicePlanData {
+  ID: string;
+  name: string;
+  free: boolean;
+  instances: Service[];
+}
+
+export interface Service {
+  ID: string;
+  serviceID: string;
+  serviceName: string;
+  serviceType: string;
+  servicePlan: string;
+  serviceSpace: string;
+}
+
+export interface AppDetailsData {
+  ID: string;
+  name: string;
+  state: string;
+  instances: number;
+  packageUpdatedAt: string;
+  buildpack: string;
+  memory: number;
+  disk: number;
+  urls: string;
+  services: Service[];
+}
+
+export interface SpaceDetailsData {
+  ID: string;
+  name: string;
+  organization: string;
+  applications: { name: string }[];
+}
 
 interface DiagramSettingsProps {
   onDetailLevelChange: (level: 'L0' | 'L1' | 'L2') => void;
   currentDetailLevel: 'L0' | 'L1' | 'L2';
+  appDetails?: AppDetailsData;
+  spaces: SpaceDetailsData[];
+  selectedSpace?: string | null;
+  selectedAppName?: string | undefined;
 }
 
 export default function DiagramSettings({
   onDetailLevelChange,
   currentDetailLevel,
+  appDetails,
+  spaces,
+  selectedSpace,
+  selectedAppName,
 }: DiagramSettingsProps) {
   const [openDialog, setOpenDialog] = useState(false);
   const [fileType, setFileType] = useState('png');
+  const [spaceDetails, setSpaceDetails] = useState<SpaceDetailsData | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const diagramRef = useDiagram();
+
+  useEffect(() => {
+    const fetchSpaceDetails = async () => {
+      if (selectedSpace) {
+        try {
+          const response = await axios.get(`${serverUrl}/odata/v4/catalog/Spaces/${selectedSpace}`);
+          console.log('API Response:', response.data);
+          setSpaceDetails(response.data);
+        } catch (error) {
+          console.error('Error fetching space details:', error);
+          setError('Error fetching space details');
+        }
+      }
+    };
+
+    fetchSpaceDetails();
+  }, [selectedSpace]);
 
   const handleLevelChange = (event: any) => {
     const selectedLevel = event.detail.item.text as 'L0' | 'L1' | 'L2';
@@ -76,33 +142,46 @@ export default function DiagramSettings({
   };
 
   const handleShare = () => {
-    if (diagramRef) {
-      if (!diagramRef.current) return;
+    if (currentDetailLevel === 'L0' && spaces.length > 0) {
+      const spaceDetails = spaces
+        .map(space => `Space Name: ${space.name}\nOrganization: ${space.organization}`)
+        .join('\n\n');
 
-      const diagramContainer = diagramRef.current;
+      const email = 'recipient@example.com';
+      const subject = 'Shared Diagram - L0 Level';
+      const body = `The diagram attached has information regarding:\nSpaces in the organization:\n\n${spaceDetails.replace(/\n/g, '\n')}`;
 
-      const diagramWidth = diagramContainer.scrollWidth;
-      const diagramHeight = diagramContainer.scrollHeight;
+      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-      html2canvas(diagramContainer, {
-        width: diagramWidth,
-        height: diagramHeight,
-        scale: 2,
-      }).then((canvas) => {
-        const dataUrl = canvas.toDataURL('image/png');
-        const base64Image = dataUrl.split(',')[1];
-        const email = 'recipient@example.com';
-        const subject = 'Shared Diagram';
-        const body = `Please find the attached diagram:<br><br><img src="data:image/png;base64,${base64Image}">`;
+      window.location.href = mailtoLink;
+    } else if (currentDetailLevel === 'L1' && spaceDetails) {
+      const apps = spaceDetails.applications.map(app => `  - ${app.name}`).join('\n');
+      const spaceDetail = `Space Name: ${spaceDetails.name}\nOrganization: ${spaceDetails.organization}\nApplications:\n${apps}`;
 
-        const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(
-          subject
-        )}&body=${encodeURIComponent(body)}`;
+      const email = 'recipient@example.com';
+      const subject = 'Shared Diagram - L1 Level';
+      const body = `The diagram attached has information regarding:\nSpace and its applications:\n\n${spaceDetail.replace(/\n/g, '\n')}`;
 
-        window.location.href = mailtoLink;
-      });
+      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      window.location.href = mailtoLink;
+    } else if (currentDetailLevel === 'L2' && appDetails) {
+      const serviceDetails = appDetails.services
+        .map(service => `Service Name: ${service.serviceName}\nService Type: ${service.serviceType}\nService Plan: ${service.servicePlan}\nService Space: ${service.serviceSpace}`)
+        .join('\n\n');
+
+      const appDetail = `App Name: ${appDetails.name}\nState: ${appDetails.state}\nInstances: ${appDetails.instances}\nMemory: ${appDetails.memory} MB\nDisk: ${appDetails.disk} MB\nBuildpack: ${appDetails.buildpack}\nURLs: ${appDetails.urls}\n\nServices:\n${serviceDetails}`;
+
+      const email = 'recipient@example.com';
+      const subject = 'Shared Diagram - L2 Level';
+      const body = `The diagram attached has information regarding the application and its services:\n\n${appDetail.replace(/\n/g, '\n')}`;
+
+      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      window.location.href = mailtoLink;
     }
   };
+
 
   return (
     <>

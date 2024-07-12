@@ -46,16 +46,11 @@ export interface SpaceDetailsData {
 }
 
 export default function DiagramPage() {
-  // const { name } = useParams<{ name: string }>();
-  const [appDetailsData, setAppDetailsData] = useState<
-    AppDetailsData | undefined
-  >(undefined);
+  const [appDetailsData, setAppDetailsData] = useState<AppDetailsData | undefined>(undefined);
   const [spaces, setSpaces] = useState<SpaceDetailsData[]>([]);
   const [servicePlan, setServicePlan] = useState<ServicePlanData[]>([]);
   const [organizationName, setOrganizationName] = useState<string | null>(null);
-  const [selectedAppName, setSelectedAppName] = useState<string | undefined>(
-    undefined
-  );
+  const [selectedAppName, setSelectedAppName] = useState<string | undefined>(undefined);
   const [selectedSpace, setSelectedSpace] = useState<string | null>(null);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,10 +61,7 @@ export default function DiagramPage() {
   useEffect(() => {
     const fetchSpaceDetails = async () => {
       try {
-        // Fetch spaces belonging to the organization
-        const response = await axios.get(
-          `${serverUrl}/odata/v4/catalog/Spaces`
-        );
+        const response = await axios.get(`${serverUrl}/odata/v4/catalog/Spaces`);
         console.log('API Response:', response.data);
 
         const spacesData: SpaceDetailsData[] = response.data.value;
@@ -80,7 +72,6 @@ export default function DiagramPage() {
           return;
         }
 
-        // Assume all spaces belong to the same organization and get the organization name from the first space
         const orgName = spacesData[0].organization;
         const allBelongToSameOrg = spacesData.every(
           (space: SpaceDetailsData) => space.organization === orgName
@@ -92,7 +83,6 @@ export default function DiagramPage() {
           return;
         }
 
-        // Set spaces and organization name
         setSpaces(spacesData);
         setOrganizationName(orgName);
         setError(null);
@@ -125,7 +115,6 @@ export default function DiagramPage() {
         if (app) {
           console.log('app details:', app);
           setAppDetailsData(app);
-          console.log(appDetailsData);
           setError(null);
         } else {
           setError('App not found');
@@ -144,32 +133,6 @@ export default function DiagramPage() {
       fetchAppDetails();
     }
   }, [selectedAppName]);
-
-  // useEffect(() => {
-  //   const fetchServicePlanDetails = async () => {
-  //     console.log('Fetching service plan details');
-  //     try{
-  //       const response = await axios.get(`${serverUrl}/odata/v4/catalog/ServicePlan`);
-  //       console.log('API Response', response.data);
-
-  //       const services = appDetailsData?.services;
-  //       const plans = response.data.value;
-  //       if(services){
-  //         services.forEach(service => {
-  //           const plan = plans.find((plan: ServicePlanData ) => plan.ID === service.servicePlan)
-  //           setServicePlan(plan);
-  //           console.log(plan);
-  //           setError(null);
-  //         } else {
-  //           setError('Service Plan not found');
-  //         }
-  //         setLoading(false);
-  //         });
-  //       }
-
-  //     }
-  //   }
-  // })
 
   const handleDetailLevelChange = (level: 'L0' | 'L1' | 'L2') => {
     setDetailLevel(level);
@@ -202,7 +165,6 @@ export default function DiagramPage() {
   if (!spaces.length) {
     return <div>No details available</div>;
   }
-
   return (
     <DiagramProvider>
       <div
@@ -235,10 +197,14 @@ export default function DiagramPage() {
             
           }}
         >
-          <DiagramSettings
-            currentDetailLevel={detailLevel}
-            onDetailLevelChange={handleDetailLevelChange}
-          />
+         <DiagramSettings
+        onDetailLevelChange={handleDetailLevelChange}
+        currentDetailLevel={detailLevel}
+        appDetails={appDetailsData}
+        spaces={spaces}
+        selectedSpace={selectedSpace}
+        selectedAppName={selectedAppName}
+      />
         </div>
       </div>
       {appDetailsData && detailLevel === 'L2' && (
