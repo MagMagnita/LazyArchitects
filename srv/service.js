@@ -34,6 +34,8 @@ module.exports = cds.service.impl(async function () {
     Spaces,
   } = this.entities;
 
+  const serviceNameMappings = require('./serviceNameMapping');
+
   // Connect to the Cloud Foundry service
   const cfApi = await cds.connect.to('CF');
 
@@ -293,12 +295,6 @@ module.exports = cds.service.impl(async function () {
 
   this.on('READ', Apps, async () => {
     try {
-      // const apps = await cfApi.get('/v2/apps');
-      // const services = await cfApi.get('/v2/services');
-      // const serviceBindings = await cfApi.get('/v2/service_bindings');
-      // const serviceInstances = await cfApi.get('/v2/service_instances');
-      // const servicePlans = await cfApi.get('/v2/service_plans');
-
       let apps = [];
       let services = [];
       let serviceBindings = [];
@@ -340,6 +336,7 @@ module.exports = cds.service.impl(async function () {
         nextUrl = response.next_url;
       } while (nextUrl);
 
+      // Map service plans
       const servicePlansMap = servicePlans.reduce((map, plan) => {
         map[plan.metadata.guid] = {
           servicePlanID: plan.metadata.guid,
@@ -349,6 +346,13 @@ module.exports = cds.service.impl(async function () {
         return map;
       }, {});
 
+      // Map technical service names to service ID
+      const serviceNamesMap = services.reduce((map, service) => {
+        map[service.metadata.guid] = service.entity.label;
+        return map;
+      }, {});
+
+      // Map service instances with service plans and service names
       const serviceInstancesMap = serviceInstances.reduce((map, instance) => {
         const servicePlanInfo = servicePlans
           .filter(
@@ -359,9 +363,16 @@ module.exports = cds.service.impl(async function () {
             ...servicePlansMap[plan.metadata.guid],
           }));
 
+        // Map technical names to official display names, but because we dont see all possible services in out market place, we assign the technical names to the ones we don't have access to
+        const technicalServiceName =
+          serviceNamesMap[instance.entity.service_guid];
+        const officialServiceName =
+          serviceNameMappings[technicalServiceName] || technicalServiceName;
         map[instance.metadata.guid] = {
+          serviceInstanceName: instance.entity.name,
           serviceID: instance.entity.service_guid,
-          serviceName: instance.entity.name,
+          serviceName: officialServiceName,
+          //serviceName: serviceNamesMap[instance.entity.service_guid],
           serviceType: instance.entity.type,
           serviceSpaceID: instance.entity.space_guid,
           servicePlanID: servicePlanInfo,
@@ -369,6 +380,7 @@ module.exports = cds.service.impl(async function () {
         return map;
       }, {});
 
+      // Map apps with bound service instances
       const appsMap = apps.reduce((map, app) => {
         const boundServiceInstances = serviceBindings
           .filter((binding) => binding.entity.app_guid === app.metadata.guid)

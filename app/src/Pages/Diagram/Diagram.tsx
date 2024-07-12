@@ -58,6 +58,7 @@ export default function Diagram({
   if (detailLevel === 'L0') {
     return (
       <Card
+        style={{ height: '100%' }}
         header={
           <div
             style={{
@@ -165,11 +166,19 @@ export default function Diagram({
                           (
                             e.currentTarget as HTMLElement
                           ).style.backgroundColor = '#0070F2';
+                          (e.currentTarget as HTMLElement).style.color =
+                            '#FFFFFF';
+                          (e.currentTarget as HTMLElement).style.transform =
+                            'scale(1.01)';
                         }}
                         onMouseLeave={(e) => {
                           (
                             e.currentTarget as HTMLElement
                           ).style.backgroundColor = '#EBF8FF';
+                          (e.currentTarget as HTMLElement).style.color =
+                            '#000000';
+                          (e.currentTarget as HTMLElement).style.transform =
+                            'scale(1)';
                         }}
                       >
                         <div
@@ -180,14 +189,13 @@ export default function Diagram({
                             padding: '15px',
                           }}
                         >
-                          <Title
-                            level='H5'
+                          <h3
                             style={{
                               paddingBottom: '16px',
                             }}
                           >
                             Cloud Foundry Name: {space.name}
-                          </Title>
+                          </h3>
                         </div>
                       </div>
                     ))}
@@ -212,6 +220,7 @@ export default function Diagram({
 
     return (
       <Card
+        style={{ height: '100%' }}
         header={
           <div
             style={{
@@ -391,6 +400,7 @@ export default function Diagram({
     );
     return (
       <Card
+        style={{ height: '100%' }}
         header={
           <div
             style={{
@@ -424,7 +434,12 @@ export default function Diagram({
               </div>
             </div>
 
-            <Button id='openPopoverBtn' onClick={handleButtonClick}>
+            <Button
+              id='openPopoverBtn'
+              onClick={handleButtonClick}
+              design='Emphasized'
+              style={{ marginRight: '16px' }}
+            >
               Application Details
             </Button>
           </div>
@@ -528,13 +543,7 @@ export default function Diagram({
                           alignItems: 'center',
                         }}
                       >
-                        <CFRuntimeIcon
-                          width={40}
-                          height={40}
-                          style={{
-                            paddingLeft: '10px',
-                          }}
-                        />
+                        <CFRuntimeIcon width={40} height={40} />
                         <strong
                           style={{
                             fontSize: '10px',
@@ -595,9 +604,9 @@ export default function Diagram({
                             {selectedApp.services.map((service) => (
                               <div
                                 key={service.ID}
-                                style={{ padding: '10px', width: '100px' }}
+                                style={{ padding: '10px', width: '150px' }}
                               >
-                                <PlaceholderService width={50} height={50} />
+                                <PlaceholderService width={40} height={40} />
                                 {service.serviceName ? (
                                   <div style={{ padding: '10px' }}>
                                     {service.serviceName.split('-').length > 2

@@ -106,7 +106,7 @@ export default function DiagramSettings({
 
   return (
     <>
-      <Card header={<CardHeader />}>
+      <Card style={{ height: '100%' }} header={<CardHeader />}>
         <div style={{ margin: '25px', padding: '25px', borderRadius: '25px' }}>
           <div
             style={{
@@ -126,11 +126,11 @@ export default function DiagramSettings({
             >
               <h4 style={{ margin: '20px 0' }}>Select Granularity Level</h4>
               <SideNavigation
-              style={{
-                width: 'inherit',
-                display: 'flex',
-                flexDirection: 'column',
-              }}
+                style={{
+                  width: 'inherit',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
                 className='sidebar'
                 onSelectionChange={handleLevelChange}
               >
