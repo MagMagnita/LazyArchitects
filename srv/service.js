@@ -1,5 +1,5 @@
-const cds = require("@sap/cds");
-const { execSync } = require("child_process");
+const cds = require('@sap/cds');
+const { execSync } = require('child_process');
 
 /*
 // Hardcoded credentials for demonstration purposes
@@ -24,89 +24,163 @@ async function cfLogin() {
 }
 */
 
-
 module.exports = cds.service.impl(async function () {
-  const { Services, ServiceInstances, Apps, ServiceBindings, ServicePlan, Spaces } = this.entities;
+  const {
+    Services,
+    ServiceInstances,
+    Apps,
+    ServiceBindings,
+    ServicePlan,
+    Spaces,
+  } = this.entities;
 
   // Connect to the Cloud Foundry service
-  const cfApi = await cds.connect.to("CF");
+  const cfApi = await cds.connect.to('CF');
 
-  this.on("READ", Services, async () => {
+  this.on('READ', Services, async () => {
     try {
-      const services = await cfApi.get("/v2/services");
-      const serviceInstances = await cfApi.get("/v2/service_instances");
-      const serviceBindings = await cfApi.get("/v2/service_bindings");
-      const apps = await cfApi.get("/v2/apps");
+      // const services = await cfApi.get('/v2/services');
+      // const serviceInstances = await cfApi.get('/v2/service_instances');
+      // const serviceBindings = await cfApi.get('/v2/service_bindings');
+      // const apps = await cfApi.get('/v2/apps');
 
-      const appsMap = apps.resources.reduce((map, app) => {
+      let serviceInstances = [];
+      let serviceBindings = [];
+      let services = [];
+      let apps = [];
+      let nextUrl = null;
+
+      // Fetch all service instances regardless of pagination
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_instances');
+        serviceInstances = serviceInstances.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
+        serviceBindings = serviceBindings.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/services');
+        services = services.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/apps');
+        apps = apps.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      const appsMap = apps.reduce((map, app) => {
         map[app.metadata.guid] = app.entity.name;
         return map;
       }, {});
 
-      const servicesMap = services.resources.reduce((map, service) => {
+      const servicesMap = services.reduce((map, service) => {
         const serviceId = service.metadata.guid;
         map[serviceId] = {
           ID: serviceId,
           name: service.entity.label,
           service: service.entity.service_plans_url,
           plan: service.entity.description,
-          instances: []
+          instances: [],
         };
         return map;
       }, {});
 
-      serviceInstances.resources.forEach(instance => {
+      serviceInstances.forEach((instance) => {
         const serviceId = instance.entity.service_guid;
         if (servicesMap[serviceId]) {
-          const boundApps = serviceBindings.resources
-            .filter(binding => binding.entity.service_instance_guid === instance.metadata.guid)
-            .map(binding => appsMap[binding.entity.app_guid] || "Unknown")
+          const boundApps = serviceBindings
+            .filter(
+              (binding) =>
+                binding.entity.service_instance_guid === instance.metadata.guid
+            )
+            .map((binding) => appsMap[binding.entity.app_guid] || 'Unknown')
             .join(', ');
 
           servicesMap[serviceId].instances.push({
             ID: instance.metadata.guid,
             serviceID: serviceId,
             serviceName: servicesMap[serviceId].name,
-            boundApps: boundApps
+            boundApps: boundApps,
           });
         }
       });
 
       return Object.values(servicesMap);
     } catch (error) {
-      console.error("Error fetching services:", error);
+      console.error('Error fetching services:', error);
       return [];
     }
   });
 
-  this.on("READ", ServiceInstances, async () => {
+  this.on('READ', ServiceInstances, async () => {
     try {
-      const serviceInstances = await cfApi.get("/v2/service_instances");
-      const serviceBindings = await cfApi.get("/v2/service_bindings");
-      const services = await cfApi.get("/v2/services");
-      const apps = await cfApi.get("/v2/apps");
+      let serviceInstances = [];
+      let serviceBindings = [];
+      let services = [];
+      let apps = [];
+      let nextUrl = null;
 
-      const servicesMap = services.resources.reduce((map, service) => {
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_instances');
+        serviceInstances = serviceInstances.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
+        serviceBindings = serviceBindings.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/services');
+        services = services.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/apps');
+        apps = apps.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      const servicesMap = services.reduce((map, service) => {
         map[service.metadata.guid] = service.entity.label;
         return map;
       }, {});
 
-      const appsMap = apps.resources.reduce((map, app) => {
+      const appsMap = apps.reduce((map, app) => {
         map[app.metadata.guid] = app.entity.name;
         return map;
       }, {});
 
-      return serviceInstances.resources.map(instance => {
+      return serviceInstances.map((instance) => {
         const serviceID = instance.entity.service_guid;
-        const boundApps = serviceBindings.resources
-          .filter(binding => binding.entity.service_instance_guid === instance.metadata.guid)
-          .map(binding => appsMap[binding.entity.app_guid] || "Unknown")
+        const boundApps = serviceBindings
+          .filter(
+            (binding) =>
+              binding.entity.service_instance_guid === instance.metadata.guid
+          )
+          .map((binding) => appsMap[binding.entity.app_guid] || 'Unknown')
           .join(', ');
 
         return {
           ID: instance.metadata.guid,
           serviceID: serviceID,
-          serviceName: servicesMap[serviceID] || "Unknown",
+          serviceName: servicesMap[serviceID] || 'Unknown',
           serviceType: instance.entity.type,
           servicePlanID: instance.entity.service_plan_guid,
           serviceSpaceID: instance.entity.space_guid,
@@ -114,52 +188,78 @@ module.exports = cds.service.impl(async function () {
         };
       });
     } catch (error) {
-      console.error("Error fetching service instances:", error);
+      console.error('Error fetching service instances:', error);
       return [];
     }
   });
 
-
-  this.on("READ", ServicePlan, async () => {
+  this.on('READ', ServicePlan, async () => {
     try {
-      const servicePlans = await cfApi.get("/v2/service_plans");
-      const serviceInstances = await cfApi.get("/v2/service_instances");
-      
-  
-      const planMap = servicePlans.resources.reduce((map, plan) => {
-        const boundServiceInstances = serviceInstances.resources
-          .filter(instance => instance.entity.service_plan_guid === plan.metadata.guid)
-          .map(instance => ({
+      //const servicePlans = await cfApi.get('/v2/service_plans');
+      //const serviceInstances = await cfApi.get('/v2/service_instances');
+
+      let serviceInstances = [];
+      let servicePlans = [];
+      let nextUrl = null;
+
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_instances');
+        serviceInstances = serviceInstances.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_plans');
+        servicePlans = servicePlans.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      const planMap = servicePlans.reduce((map, plan) => {
+        const boundServiceInstances = serviceInstances
+          .filter(
+            (instance) =>
+              instance.entity.service_plan_guid === plan.metadata.guid
+          )
+          .map((instance) => ({
             ID: instance.metadata.guid,
             serviceID: instance.entity.service_guid,
             serviceName: instance.entity.name,
             serviceType: instance.entity.type,
             servicePlanID: instance.entity.service_plan_guid,
-            serviceSpaceID: instance.entity.space_guid
+            serviceSpaceID: instance.entity.space_guid,
           }));
-  
+
         map[plan.metadata.guid] = {
           ID: plan.metadata.guid,
           name: plan.entity.name,
           free: plan.entity.free,
-          instances: boundServiceInstances
+          instances: boundServiceInstances,
         };
         return map;
       }, {});
-  
+
       return Object.values(planMap);
     } catch (error) {
-      console.error("Error fetching service plans:", error);
+      console.error('Error fetching service plans:', error);
       return [];
     }
   });
-  
 
-  this.on("READ", Spaces, async () => {
+  this.on('READ', Spaces, async () => {
     try {
-      const spacesResponse = await cfApi.get("/v2/spaces");
+      //const spacesResponse = await cfApi.get('/v2/spaces');
+      let spacesResponse = [];
+      let nextUrl = null;
 
-      const orgPromises = spacesResponse.resources.map(space =>
+      // Fetch all spaces regardless of pagination
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/spaces');
+        spacesResponse = spacesResponse.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      const orgPromises = spacesResponse.map((space) =>
         cfApi.get(`/v2/organizations/${space.entity.organization_guid}`)
       );
       const organizations = await Promise.all(orgPromises);
@@ -169,50 +269,110 @@ module.exports = cds.service.impl(async function () {
         return map;
       }, {});
 
-      const appPromises = spacesResponse.resources.map(space =>
+      const appPromises = spacesResponse.map((space) =>
         cfApi.get(`/v2/spaces/${space.metadata.guid}/apps`)
       );
       const applications = await Promise.all(appPromises);
 
-      const spaces = spacesResponse.resources.map((space, index) => ({
+      const spaces = spacesResponse.map((space, index) => ({
         ID: space.metadata.guid,
         name: space.entity.name,
         organization: orgMap[space.entity.organization_guid],
-        applications: applications[index].resources.map(app => ({
+        applications: applications[index].resources.map((app) => ({
           guid: app.metadata.guid,
-          name: app.entity.name
-        }))
+          name: app.entity.name,
+        })),
       }));
 
       return spaces;
     } catch (error) {
-      console.error("Error fetching spaces and related data:", error);
+      console.error('Error fetching spaces and related data:', error);
       return [];
     }
   });
 
-
-  this.on("READ", Apps, async () => {
+  this.on('READ', Apps, async () => {
     try {
-      const apps = await cfApi.get("/v2/apps");
-      const serviceBindings = await cfApi.get("/v2/service_bindings");
-      const serviceInstances = await cfApi.get("/v2/service_instances");
+      // const apps = await cfApi.get('/v2/apps');
+      // const services = await cfApi.get('/v2/services');
+      // const serviceBindings = await cfApi.get('/v2/service_bindings');
+      // const serviceInstances = await cfApi.get('/v2/service_instances');
+      // const servicePlans = await cfApi.get('/v2/service_plans');
 
-      const serviceInstancesMap = serviceInstances.resources.reduce((map, instance) => {
-        map[instance.metadata.guid] = {
-          serviceID: instance.entity.service_guid,
-          serviceName: instance.entity.name,
-          serviceType: instance.entity.type,
-          servicePlan: instance.entity.service_plan_guid,
-          serviceSpace: instance.entity.space_guid,
+      let apps = [];
+      let services = [];
+      let serviceBindings = [];
+      let serviceInstances = [];
+      let servicePlans = [];
+      let nextUrl = null;
+
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/apps');
+        apps = apps.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/services');
+        services = services.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
+        serviceBindings = serviceBindings.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_instances');
+        serviceInstances = serviceInstances.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_plans');
+        servicePlans = servicePlans.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      const servicePlansMap = servicePlans.reduce((map, plan) => {
+        map[plan.metadata.guid] = {
+          servicePlanID: plan.metadata.guid,
+          servicePlanName: plan.entity.name,
+          isFree: plan.entity.free,
         };
         return map;
       }, {});
 
-      const appsMap = apps.resources.reduce((map, app) => {
-        const boundServiceInstances = serviceBindings.resources
-          .filter(binding => binding.entity.app_guid === app.metadata.guid)
-          .map(binding => ({
+      const serviceInstancesMap = serviceInstances.reduce((map, instance) => {
+        const servicePlanInfo = servicePlans
+          .filter(
+            (plan) => plan.metadata.guid === instance.entity.service_plan_guid
+          )
+          .map((plan) => ({
+            ID: plan.metadata.guid,
+            ...servicePlansMap[plan.metadata.guid],
+          }));
+
+        map[instance.metadata.guid] = {
+          serviceID: instance.entity.service_guid,
+          serviceName: instance.entity.name,
+          serviceType: instance.entity.type,
+          serviceSpaceID: instance.entity.space_guid,
+          servicePlanID: servicePlanInfo,
+        };
+        return map;
+      }, {});
+
+      const appsMap = apps.reduce((map, app) => {
+        const boundServiceInstances = serviceBindings
+          .filter((binding) => binding.entity.app_guid === app.metadata.guid)
+          .map((binding) => ({
             ID: binding.entity.service_instance_guid,
             ...serviceInstancesMap[binding.entity.service_instance_guid],
           }));
@@ -234,46 +394,79 @@ module.exports = cds.service.impl(async function () {
 
       return Object.values(appsMap);
     } catch (error) {
-      console.error("Error fetching apps:", error);
+      console.error('Error fetching apps:', error);
       return [];
     }
   });
 
-
-  this.on("READ", ServiceBindings, async () => {
+  this.on('READ', ServiceBindings, async () => {
     try {
-      const serviceBindings = await cfApi.get("/v2/service_bindings");
-      const serviceInstances = await cfApi.get("/v2/service_instances");
-      const services = await cfApi.get("/v2/services");
-      const apps = await cfApi.get("/v2/apps");
+      // const serviceBindings = await cfApi.get('/v2/service_bindings');
+      // const serviceInstances = await cfApi.get('/v2/service_instances');
+      // const services = await cfApi.get('/v2/services');
+      // const apps = await cfApi.get('/v2/apps');
 
-      const serviceInstancesMap = serviceInstances.resources.reduce((map, instance) => {
+      let apps = [];
+      let services = [];
+      let serviceBindings = [];
+      let serviceInstances = [];
+      let nextUrl = null;
+
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/apps');
+        apps = apps.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/services');
+        services = services.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
+        serviceBindings = serviceBindings.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      nextUrl = null;
+      do {
+        const response = await cfApi.get(nextUrl || '/v2/service_instances');
+        serviceInstances = serviceInstances.concat(response.resources);
+        nextUrl = response.next_url;
+      } while (nextUrl);
+
+      const serviceInstancesMap = serviceInstances.reduce((map, instance) => {
         map[instance.metadata.guid] = instance.entity.service_guid;
         return map;
       }, {});
 
-      const servicesMap = services.resources.reduce((map, service) => {
+      const servicesMap = services.reduce((map, service) => {
         map[service.metadata.guid] = service.entity.label;
         return map;
       }, {});
 
-      const appsMap = apps.resources.reduce((map, app) => {
+      const appsMap = apps.reduce((map, app) => {
         map[app.metadata.guid] = app.entity.name;
         return map;
       }, {});
 
-      return serviceBindings.resources.map(serviceBinding => {
-        const serviceID = serviceInstancesMap[serviceBinding.entity.service_instance_guid];
+      return serviceBindings.map((serviceBinding) => {
+        const serviceID =
+          serviceInstancesMap[serviceBinding.entity.service_instance_guid];
         return {
           ID: serviceBinding.metadata.guid,
           appID: serviceBinding.entity.app_guid,
-          appName: appsMap[serviceBinding.entity.app_guid] || "Unknown",
+          appName: appsMap[serviceBinding.entity.app_guid] || 'Unknown',
           serviceInstanceID: serviceBinding.entity.service_instance_guid,
-          serviceName: servicesMap[serviceID] || "Unknown",
+          serviceName: servicesMap[serviceID] || 'Unknown',
         };
       });
     } catch (error) {
-      console.error("Error fetching service bindings:", error);
+      console.error('Error fetching service bindings:', error);
       return [];
     }
   });
