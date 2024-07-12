@@ -197,14 +197,15 @@ export default function DiagramPage() {
             
           }}
         >
-         <DiagramSettings
-        onDetailLevelChange={handleDetailLevelChange}
-        currentDetailLevel={detailLevel}
-        appDetails={appDetailsData}
-        spaces={spaces}
-        selectedSpace={selectedSpace}
-        selectedAppName={selectedAppName}
-      />
+        <DiagramSettings
+  onDetailLevelChange={handleDetailLevelChange}
+  currentDetailLevel={detailLevel}
+  appDetails={appDetailsData}
+  spaces={spaces}
+  selectedSpace={selectedSpace}
+  selectedAppName={selectedAppName}
+  spaceDetails={spaces.find(space => space.ID === selectedSpaceId) || null} 
+/>
         </div>
       </div>
       {appDetailsData && detailLevel === 'L2' && (

@@ -61,6 +61,7 @@ interface DiagramSettingsProps {
   spaces: SpaceDetailsData[];
   selectedSpace?: string | null;
   selectedAppName?: string | undefined;
+  spaceDetails?: SpaceDetailsData | null; // Added this prop to get space details from DiagramPage
 }
 
 export default function DiagramSettings({
@@ -70,29 +71,11 @@ export default function DiagramSettings({
   spaces,
   selectedSpace,
   selectedAppName,
+  spaceDetails, // Use this prop instead of fetching again
 }: DiagramSettingsProps) {
   const [openDialog, setOpenDialog] = useState(false);
   const [fileType, setFileType] = useState('png');
-  const [spaceDetails, setSpaceDetails] = useState<SpaceDetailsData | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const diagramRef = useDiagram();
-
-  useEffect(() => {
-    const fetchSpaceDetails = async () => {
-      if (selectedSpace) {
-        try {
-          const response = await axios.get(`${serverUrl}/odata/v4/catalog/Spaces/${selectedSpace}`);
-          console.log('API Response:', response.data);
-          setSpaceDetails(response.data);
-        } catch (error) {
-          console.error('Error fetching space details:', error);
-          setError('Error fetching space details');
-        }
-      }
-    };
-
-    fetchSpaceDetails();
-  }, [selectedSpace]);
 
   const handleLevelChange = (event: any) => {
     const selectedLevel = event.detail.item.text as 'L0' | 'L1' | 'L2';
@@ -154,7 +137,7 @@ export default function DiagramSettings({
       const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
       window.location.href = mailtoLink;
-    } else if (currentDetailLevel === 'L1' && spaceDetails) {
+    } else if (currentDetailLevel === 'L1' && spaceDetails) { // Use spaceDetails prop here
       const apps = spaceDetails.applications.map(app => `  - ${app.name}`).join('\n');
       const spaceDetail = `Space Name: ${spaceDetails.name}\nOrganization: ${spaceDetails.organization}\nApplications:\n${apps}`;
 
@@ -181,7 +164,6 @@ export default function DiagramSettings({
       window.location.href = mailtoLink;
     }
   };
-
 
   return (
     <>
