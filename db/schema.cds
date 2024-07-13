@@ -14,6 +14,7 @@ entity ServiceInstances: cuid {
     serviceInstanceName   : String;
     serviceID     : String;
     serviceName: String;
+    serviceDisplayName: String;
     serviceType: String;
     servicePlanID: String;
     serviceSpaceID: String;

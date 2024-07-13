@@ -35,6 +35,19 @@ module.exports = cds.service.impl(async function () {
   } = this.entities;
 
   const serviceNameMappings = require('./serviceNameMapping');
+  // fucntion to fetch information from all pages  concurrently
+  const fetchAllPages = async (initialUrl) => {
+    let resources = [];
+    let nextUrl = initialUrl;
+
+    do {
+      const response = await cfApi.get(nextUrl);
+      resources = resources.concat(response.resources);
+      nextUrl = response.next_url;
+    } while (nextUrl);
+
+    return resources;
+  };
 
   // Connect to the Cloud Foundry service
   const cfApi = await cds.connect.to('CF');
@@ -46,39 +59,14 @@ module.exports = cds.service.impl(async function () {
       // const serviceBindings = await cfApi.get('/v2/service_bindings');
       // const apps = await cfApi.get('/v2/apps');
 
-      let serviceInstances = [];
-      let serviceBindings = [];
-      let services = [];
-      let apps = [];
-      let nextUrl = null;
-
-      // Fetch all service instances regardless of pagination
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_instances');
-        serviceInstances = serviceInstances.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
-        serviceBindings = serviceBindings.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/services');
-        services = services.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/apps');
-        apps = apps.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
+      // Fetch data from the apis in parallel
+      const [apps, services, serviceBindings, serviceInstances] =
+        await Promise.all([
+          fetchAllPages('/v2/apps'),
+          fetchAllPages('/v2/services'),
+          fetchAllPages('/v2/service_bindings'),
+          fetchAllPages('/v2/service_instances'),
+        ]);
 
       const appsMap = apps.reduce((map, app) => {
         map[app.metadata.guid] = app.entity.name;
@@ -126,38 +114,14 @@ module.exports = cds.service.impl(async function () {
 
   this.on('READ', ServiceInstances, async () => {
     try {
-      let serviceInstances = [];
-      let serviceBindings = [];
-      let services = [];
-      let apps = [];
-      let nextUrl = null;
-
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_instances');
-        serviceInstances = serviceInstances.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
-        serviceBindings = serviceBindings.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/services');
-        services = services.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/apps');
-        apps = apps.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
+      // Fetch data from the apis in parallel
+      const [apps, services, serviceBindings, serviceInstances] =
+        await Promise.all([
+          fetchAllPages('/v2/apps'),
+          fetchAllPages('/v2/services'),
+          fetchAllPages('/v2/service_bindings'),
+          fetchAllPages('/v2/service_instances'),
+        ]);
 
       const servicesMap = services.reduce((map, service) => {
         map[service.metadata.guid] = service.entity.label;
@@ -200,22 +164,11 @@ module.exports = cds.service.impl(async function () {
       //const servicePlans = await cfApi.get('/v2/service_plans');
       //const serviceInstances = await cfApi.get('/v2/service_instances');
 
-      let serviceInstances = [];
-      let servicePlans = [];
-      let nextUrl = null;
-
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_instances');
-        serviceInstances = serviceInstances.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_plans');
-        servicePlans = servicePlans.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
+      // Fetch data from the apis in parallel
+      const [serviceInstances, servicePlans] = await Promise.all([
+        fetchAllPages('/v2/service_instances'),
+        fetchAllPages('/v2/service_plans'),
+      ]);
 
       const planMap = servicePlans.reduce((map, plan) => {
         const boundServiceInstances = serviceInstances
@@ -251,15 +204,10 @@ module.exports = cds.service.impl(async function () {
   this.on('READ', Spaces, async () => {
     try {
       //const spacesResponse = await cfApi.get('/v2/spaces');
-      let spacesResponse = [];
-      let nextUrl = null;
+
+      const [spacesResponse] = await Promise.all([fetchAllPages('/v2/spaces')]);
 
       // Fetch all spaces regardless of pagination
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/spaces');
-        spacesResponse = spacesResponse.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
 
       const orgPromises = spacesResponse.map((space) =>
         cfApi.get(`/v2/organizations/${space.entity.organization_guid}`)
@@ -295,46 +243,15 @@ module.exports = cds.service.impl(async function () {
 
   this.on('READ', Apps, async () => {
     try {
-      let apps = [];
-      let services = [];
-      let serviceBindings = [];
-      let serviceInstances = [];
-      let servicePlans = [];
-      let nextUrl = null;
-
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/apps');
-        apps = apps.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/services');
-        services = services.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
-        serviceBindings = serviceBindings.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_instances');
-        serviceInstances = serviceInstances.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_plans');
-        servicePlans = servicePlans.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
+      // Fetch data from the apis in parallel
+      const [apps, services, serviceBindings, serviceInstances, servicePlans] =
+        await Promise.all([
+          fetchAllPages('/v2/apps'),
+          fetchAllPages('/v2/services'),
+          fetchAllPages('/v2/service_bindings'),
+          fetchAllPages('/v2/service_instances'),
+          fetchAllPages('/v2/service_plans'),
+        ]);
 
       // Map service plans
       const servicePlansMap = servicePlans.reduce((map, plan) => {
@@ -371,7 +288,8 @@ module.exports = cds.service.impl(async function () {
         map[instance.metadata.guid] = {
           serviceInstanceName: instance.entity.name,
           serviceID: instance.entity.service_guid,
-          serviceName: officialServiceName,
+          serviceName: technicalServiceName,
+          serviceDisplayName: officialServiceName,
           //serviceName: serviceNamesMap[instance.entity.service_guid],
           serviceType: instance.entity.type,
           serviceSpaceID: instance.entity.space_guid,
@@ -418,38 +336,13 @@ module.exports = cds.service.impl(async function () {
       // const services = await cfApi.get('/v2/services');
       // const apps = await cfApi.get('/v2/apps');
 
-      let apps = [];
-      let services = [];
-      let serviceBindings = [];
-      let serviceInstances = [];
-      let nextUrl = null;
-
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/apps');
-        apps = apps.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/services');
-        services = services.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_bindings');
-        serviceBindings = serviceBindings.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
-
-      nextUrl = null;
-      do {
-        const response = await cfApi.get(nextUrl || '/v2/service_instances');
-        serviceInstances = serviceInstances.concat(response.resources);
-        nextUrl = response.next_url;
-      } while (nextUrl);
+      const [apps, services, serviceBindings, serviceInstances] =
+        await Promise.all([
+          fetchAllPages('/v2/apps'),
+          fetchAllPages('/v2/services'),
+          fetchAllPages('/v2/service_bindings'),
+          fetchAllPages('/v2/service_instances'),
+        ]);
 
       const serviceInstancesMap = serviceInstances.reduce((map, instance) => {
         map[instance.metadata.guid] = instance.entity.service_guid;

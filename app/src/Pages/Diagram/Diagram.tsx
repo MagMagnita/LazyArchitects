@@ -19,6 +19,8 @@ import '@ui5/webcomponents-icons/dist/arrow-right.js';
 import { useDiagram } from './DiagramContext';
 import { useRef } from 'react';
 import DisplayAppDetails from './DisplayAppDetails';
+import { serviceIcons } from '../../assets/svg/icons/iconMap';
+import ServiceIcon from './ServiceIcon';
 
 interface DiagramProps {
   spaceDetailsData: SpaceDetailsData[];
@@ -84,7 +86,7 @@ export default function Diagram({
               paddingBottom: '32px',
             }}
           >
-            <Title level='H5'>
+            <Title level='H3'>
               Diagram for the Account: {spaceDetailsData[0].organization}
             </Title>
           </div>
@@ -246,7 +248,7 @@ export default function Diagram({
               paddingBottom: '32px',
             }}
           >
-            <Title level='H5'>
+            <Title level='H3'>
               Diagram for the Space: {selectedSpace?.name}
             </Title>
           </div>
@@ -606,20 +608,13 @@ export default function Diagram({
                                 key={service.ID}
                                 style={{ padding: '10px', width: '150px' }}
                               >
-                                <PlaceholderService width={40} height={40} />
-                                {service.serviceName ? (
-                                  <div style={{ padding: '10px' }}>
-                                    {service.serviceName.split('-').length > 2
-                                      ? `${
-                                          service.serviceName.split('-')[2]
-                                        } service`
-                                      : service.serviceName}
-                                  </div>
-                                ) : (
-                                  <div style={{ padding: '10px' }}>
-                                    undefined
-                                  </div>
-                                )}
+                                <ServiceIcon
+                                  serviceName={service.serviceName}
+                                  size={40}
+                                />
+                                <div style={{ padding: '10px' }}>
+                                  {service.serviceDisplayName}
+                                </div>
                               </div>
                             ))}
                           </div>

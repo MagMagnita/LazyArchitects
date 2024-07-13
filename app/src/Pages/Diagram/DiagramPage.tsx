@@ -22,6 +22,7 @@ export interface ServiceInstanceDetails {
   serviceInstanceName: string;
   serviceID: string;
   serviceName: string;
+  serviceDisplayName: string;
   serviceType: string;
   servicePlanID: ServicePlanData[];
   serviceSpaceID: string;
@@ -248,6 +249,7 @@ export default function DiagramPage() {
                 padding: '16px',
                 display: 'flex',
                 flexDirection: 'column',
+                // maxWidth: '1000px',
               }}
             >
               <Diagram
@@ -302,6 +304,7 @@ export default function DiagramPage() {
                 borderRadius: '8px',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                 padding: '16px',
+                // maxWidth: '1610px',
               }}
             >
               <DiagramServiceDetails services={appDetailsData.services} />
