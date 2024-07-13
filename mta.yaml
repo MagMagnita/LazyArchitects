@@ -5,13 +5,41 @@ version: 1.0.0
 description: "A simple CAP project."
 parameters:
   enable-parallel-deployments: true
+  deploy_mode: html5-repo
 build-parameters:
   before-all:
     - builder: custom
       commands:
         - npm ci
         - npx cds build --production
+        - npm --prefix ./app install ./app 
+        - npm run build --prefix ./app
+
 modules:
+  # --------------------- HTML5DEPLOYER MODULE -----------------
+  - name: my-hmtl5-deployer
+  # ------------------------------------------------------------
+    type: com.sap.html5.application-content
+    path: html5Deployer
+    requires:
+      - name: my-html5-host
+    build-parameters:
+      requires:
+        - name: my-app
+          artifacts:
+            - './*'
+          target-path: resources/app
+  # --------------------- REACT APP MODULE ---------------------
+  - name: my-app
+  # ------------------------------------------------------------
+    type: html5
+    path: app
+    build-parameters:
+        supported-platforms: []
+        build-result: build        # This is the folder containing the build
+  # ------------------------------------------------------------
+
+  # ---------- Service accesed by approuter now ----------------
   - name: lazyarchitects-srv
     type: nodejs
     path: gen/srv
@@ -26,10 +54,45 @@ modules:
         properties:
           srv-url: ${default-url}
     requires:
+      - name: my-html5-runtime #not sure if needed?
       - name: lazyarchitects-destination
       - name: lazyarchitects-auth
 
+  #--------------------- APPROUTER MODULE  ---------------------
+  - name: my-approuter # used to be called lazyarchitects
+  # ------------------------------------------------------------
+    type: approuter.nodejs
+    path: approuter
+    requires:
+      - name: my-html5-runtime
+      - name: lazyarchitects-auth
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url} # before ~{srv-api} instead?
+          forwardAuthToken: true
+
 resources:
+  # --------------------- HTML5 Runtime ----------------------
+  - name: my-html5-runtime
+  # ------------------------------------------------------------
+    parameters:
+      service-name: my-html5-runtime
+      service-plan: app-runtime
+      service: html5-apps-repo
+    type: org.cloudfoundry.managed-service
+
+  # --------------------- HTML5 Host -------------------------
+  - name: my-html5-host
+  # ----------------------------------------------------------
+    parameters:
+      service-name: my-html5-host
+      service-plan: app-host
+      service: html5-apps-repo
+    type: org.cloudfoundry.managed-service
+  # ----------------------------------------------------------
+
   # we are binding the destination resource to the api
   - name: lazyarchitects-destination
     type: org.cloudfoundry.managed-service

@@ -11,7 +11,7 @@ import {
 } from "@ui5/webcomponents-react";
 import { Link } from "react-router-dom";
 
-const serverUrl = process.env.REACT_APP_SERVER_URL;
+// const serverUrl = process.env.REACT_APP_SERVER_URL;
 
 interface Service {
   ID: string;
@@ -38,7 +38,7 @@ export default function DisplayApps() {
   useEffect(() => {
     const fetchApps = async () => {
       try {
-        const response = await axios.get(`${serverUrl}/odata/v4/catalog/Apps`);
+        const response = await axios.get(`api/odata/v4/catalog/Apps`);
         setApps(response.data.value);
         setLoading(false);
       } catch (error) {
