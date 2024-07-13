@@ -56,7 +56,8 @@ entity ServiceBindings: cuid {
 }
 
 entity AccountInformation {
-  ID          : UUID @cds.autoUUID;
-  globalAccount : String;
-  subAccount    : String;
+  globalAccountName : String;
+  globalAccountID   : String;
+  subAccountName    : String;
+  subAccountID      : String;
 }

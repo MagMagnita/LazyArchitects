@@ -61,12 +61,13 @@ module.exports = cds.service.impl(async function () {
       const subAccount_tmp = execSync('btp --format json list accounts/subaccount', { encoding: 'utf8' });
       const subAccount = JSON.parse(subAccount_tmp);
 
-      const globalNameMatch = globalAccount.match(/display name:\s+(.+)/);
       //const subDisplayName = subAccount.value.length > 0 ? subAccount.value[0].displayName : 'Unknown';
 
       const accountInformation = {
-        globalAccount: globalNameMatch ? globalNameMatch[1] : 'Unknown',
-        subAccount: subAccount.value[0].displayName,
+        globalAccountName: globalAccount.match(/display name:\s+(.+)/)[1],
+        globalAccountID: globalAccount.match(/id:\s+(.+)/)[1],
+        subAccountName: subAccount.value[0].displayName,
+        subAccountID: subAccount.value[0].guid,
       };
 
     return accountInformation;
