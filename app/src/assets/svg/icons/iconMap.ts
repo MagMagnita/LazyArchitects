@@ -27,6 +27,14 @@ import { ReactComponent as sapBPAIcon } from './31067-sap-build-process-automati
 import { ReactComponent as credstoreIcon } from './31073-sap-credential-store_sd.svg';
 import { ReactComponent as themeIcon } from './32147-ui-theme-designer_sd.svg';
 import { ReactComponent as application } from './32133-sap-integration-suite_api-management_sd.svg';
+import { ReactComponent as puzzleIcon } from './puzzle.svg';
+import { ReactComponent as businessRuleIcon } from './business-rules.svg';
+import { ReactComponent as cloudPortalServiceIcon } from './cloud_portal_service.svg';
+import { ReactComponent as pkiIcon } from './pki_service.svg';
+import { ReactComponent as extensionIcon } from './extension_service.svg';
+import { ReactComponent as postgreSQLIcon } from './postgreSQL_service.svg';
+import { ReactComponent as processVisibilityIcon } from './process_visibility_service.svg';
+import { ReactComponent as placeHolderIcon } from './10001-placeholder-icon-for-sap-btp-services_sd.svg';
 
 interface IconMapping {
   [key: string]: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
@@ -62,4 +70,17 @@ export const serviceIcons: IconMapping = {
   credstore: credstoreIcon,
   theming: themeIcon,
   'apimanagement-apiportal.-trial': application,
+  dynatrace: puzzleIcon,
+  'data-lifecycle-services': puzzleIcon,
+  'metering-service': puzzleIcon,
+  comsapdemoreuse: puzzleIcon,
+  functions: puzzleIcon,
+  'lps-service': puzzleIcon,
+  'business-rules': businessRuleIcon,
+  portal: cloudPortalServiceIcon,
+  'certificate-service': pkiIcon,
+  'xfs-runtime': extensionIcon,
+  'postgresql-db': postgreSQLIcon,
+  processvisibility: processVisibilityIcon,
+  'saas-registry': placeHolderIcon,
 };

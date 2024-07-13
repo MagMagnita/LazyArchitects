@@ -11,7 +11,7 @@ import {
 import { SpaceDetailsData, AppDetailsData } from './DiagramPage';
 import { ReactComponent as PlaceholderService } from '../../assets/svg/icons/10001-placeholder-icon-for-sap-btp-services_sd.svg';
 import { ReactComponent as CFRuntimeIcon } from '../../assets/svg/icons/10017-sap-btp_cloud-foundry-runtime_sd.svg';
-import { ReactComponent as SapLogo } from '../../assets/svg/sap_logo.svg';
+import { ReactComponent as SapLogo } from '../../assets/svg/icons/sap_logo.svg';
 import '@ui5/webcomponents-icons/dist/customer.js';
 import '@ui5/webcomponents-icons/dist/responsive.js';
 import '@ui5/webcomponents-icons/dist/arrow-bottom.js';

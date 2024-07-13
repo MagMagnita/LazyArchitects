@@ -2,7 +2,7 @@ const serviceNameMappings = {
   'alert-notification': 'Alert Notification',
   'apimanagement-apiportal-trial': 'API Management, API portal',
   autoscaler: 'Application Autoscaler',
-  'application-log': 'Application Logging Service',
+  'application-logs': 'Application Logging Service',
   'auditlog-management': 'Audit Log Management Service',
   xsuaa: 'Authorization and Trust Management Service',
   'business-rules': 'Business Rules',
