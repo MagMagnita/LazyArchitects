@@ -32,6 +32,7 @@ module.exports = cds.service.impl(async function () {
     ServiceBindings,
     ServicePlan,
     Spaces,
+    AccountInformation,
   } = this.entities;
 
   const serviceNameMappings = require('./serviceNameMapping');
@@ -51,6 +52,41 @@ module.exports = cds.service.impl(async function () {
 
   // Connect to the Cloud Foundry service
   const cfApi = await cds.connect.to('CF');
+
+  // fetch account information using BTP CLI
+  const fetchAccountInformation = async () => {
+    try {
+      const globalAccount = execSync('btp get accounts/global-account', { encoding: 'utf8' });
+
+      const subAccount_tmp = execSync('btp --format json list accounts/subaccount', { encoding: 'utf8' });
+      const subAccount = JSON.parse(subAccount_tmp);
+
+      const globalNameMatch = globalAccount.match(/display name:\s+(.+)/);
+      //const subDisplayName = subAccount.value.length > 0 ? subAccount.value[0].displayName : 'Unknown';
+
+      const accountInformation = {
+        globalAccount: globalNameMatch ? globalNameMatch[1] : 'Unknown',
+        subAccount: subAccount.value[0].displayName,
+      };
+
+    return accountInformation;
+    } catch (error) {
+      console.error('Error fetching account information:', error);
+      throw error;
+    }
+  };
+
+
+  this.on('READ', AccountInformation, async () => {
+    try {
+      const accountInfo = await fetchAccountInformation();
+      return [accountInfo];
+    } catch (error) {
+      console.error('Error fetching account information:', error);
+      return [];
+    }
+  });
+
 
   this.on('READ', Services, async () => {
     try {

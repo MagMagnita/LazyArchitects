@@ -54,3 +54,9 @@ entity ServiceBindings: cuid {
     serviceInstanceID: String;
     serviceName      : String;
 }
+
+entity AccountInformation {
+  ID          : UUID @cds.autoUUID;
+  globalAccount : String;
+  subAccount    : String;
+}
