@@ -17,7 +17,7 @@ const serviceNameMappings = {
   'data-lifecycle-services': 'Data Archiving',
   comsapdemoreuse: 'Demo Reuse Service',
   destination: 'Destination Service',
-  sdm: 'Document MAnagement Service, Integration Option',
+  sdm: 'Document Management Service, Integration Option',
   dynatrace: 'Dynatrace Monitoring Service',
   'enterprise-messaging': 'Event Mesh',
   'xfs-runtime': 'Extension Factory, serverless runtime',
