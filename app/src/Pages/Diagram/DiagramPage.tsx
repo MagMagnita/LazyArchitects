@@ -48,16 +48,11 @@ export interface SpaceDetailsData {
 }
 
 export default function DiagramPage() {
-  // const { name } = useParams<{ name: string }>();
-  const [appDetailsData, setAppDetailsData] = useState<
-    AppDetailsData | undefined
-  >(undefined);
+  const [appDetailsData, setAppDetailsData] = useState<AppDetailsData | undefined>(undefined);
   const [spaces, setSpaces] = useState<SpaceDetailsData[]>([]);
   const [servicePlan, setServicePlan] = useState<ServicePlanData[]>([]);
   const [organizationName, setOrganizationName] = useState<string | null>(null);
-  const [selectedAppName, setSelectedAppName] = useState<string | undefined>(
-    undefined
-  );
+  const [selectedAppName, setSelectedAppName] = useState<string | undefined>(undefined);
   const [selectedSpace, setSelectedSpace] = useState<string | null>(null);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -68,10 +63,7 @@ export default function DiagramPage() {
   useEffect(() => {
     const fetchSpaceDetails = async () => {
       try {
-        // Fetch spaces belonging to the organization
-        const response = await axios.get(
-          `${serverUrl}/odata/v4/catalog/Spaces`
-        );
+        const response = await axios.get(`${serverUrl}/odata/v4/catalog/Spaces`);
         console.log('API Response:', response.data);
 
         const spacesData: SpaceDetailsData[] = response.data.value;
@@ -95,7 +87,6 @@ export default function DiagramPage() {
           return;
         }
 
-        // Set spaces and organization name
         setSpaces(spacesData);
         setOrganizationName(orgName);
         setError(null);
@@ -128,7 +119,6 @@ export default function DiagramPage() {
         if (app) {
           console.log('app details:', app);
           setAppDetailsData(app);
-          console.log(appDetailsData);
           setError(null);
         } else {
           setError('App not found');
@@ -209,7 +199,6 @@ export default function DiagramPage() {
   if (!spaces.length) {
     return <div>No details available</div>;
   }
-
   return (
     <DiagramProvider>
       <div
@@ -278,10 +267,15 @@ export default function DiagramPage() {
                 flexDirection: 'column',
               }}
             >
-              <DiagramSettings
-                currentDetailLevel={detailLevel}
-                onDetailLevelChange={handleDetailLevelChange}
-              />
+            <DiagramSettings
+      onDetailLevelChange={handleDetailLevelChange}
+  currentDetailLevel={detailLevel}
+      appDetails={appDetailsData}
+  spaces={spaces}
+  selectedSpace={selectedSpace}
+  selectedAppName={selectedAppName}
+  spaceDetails={spaces.find(space => space.ID === selectedSpaceId) || null} 
+    />
             </div>
           </div>
         </div>
