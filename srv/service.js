@@ -56,9 +56,14 @@ module.exports = cds.service.impl(async function () {
   // fetch account information using BTP CLI
   const fetchAccountInformation = async () => {
     try {
-      const globalAccount = execSync('btp get accounts/global-account', { encoding: 'utf8' });
+      const globalAccount = execSync('btp get accounts/global-account', {
+        encoding: 'utf8',
+      });
 
-      const subAccount_tmp = execSync('btp --format json list accounts/subaccount', { encoding: 'utf8' });
+      const subAccount_tmp = execSync(
+        'btp --format json list accounts/subaccount',
+        { encoding: 'utf8' }
+      );
       const subAccount = JSON.parse(subAccount_tmp);
 
       //const subDisplayName = subAccount.value.length > 0 ? subAccount.value[0].displayName : 'Unknown';
@@ -70,13 +75,12 @@ module.exports = cds.service.impl(async function () {
         subAccountID: subAccount.value[0].guid,
       };
 
-    return accountInformation;
+      return accountInformation;
     } catch (error) {
       console.error('Error fetching account information:', error);
       throw error;
     }
   };
-
 
   this.on('READ', AccountInformation, async () => {
     try {
@@ -87,7 +91,6 @@ module.exports = cds.service.impl(async function () {
       return [];
     }
   });
-
 
   this.on('READ', Services, async () => {
     try {
@@ -111,12 +114,14 @@ module.exports = cds.service.impl(async function () {
       }, {});
 
       const servicesMap = services.reduce((map, service) => {
+        const extra = JSON.parse(service.entity.extra || '{}');
         const serviceId = service.metadata.guid;
         map[serviceId] = {
           ID: serviceId,
           name: service.entity.label,
           service: service.entity.service_plans_url,
           plan: service.entity.description,
+          displayName: extra.displayName || '',
           instances: [],
         };
         return map;
@@ -280,7 +285,7 @@ module.exports = cds.service.impl(async function () {
 
   this.on('READ', Apps, async () => {
     try {
-      // Fetch data from the apis in parallel
+      // Fetch data from the APIs in parallel
       const [apps, services, serviceBindings, serviceInstances, servicePlans] =
         await Promise.all([
           fetchAllPages('/v2/apps'),
@@ -306,28 +311,26 @@ module.exports = cds.service.impl(async function () {
         return map;
       }, {});
 
+      // Map display service names to service ID
+      const serviceDisplayNameMap = services.reduce((map, service) => {
+        const extra = JSON.parse(service.entity.extra || '{}');
+        map[service.metadata.guid] = extra.displayName;
+        return map;
+      }, {});
+
       // Map service instances with service plans and service names
       const serviceInstancesMap = serviceInstances.reduce((map, instance) => {
-        const servicePlanInfo = servicePlans
-          .filter(
-            (plan) => plan.metadata.guid === instance.entity.service_plan_guid
-          )
-          .map((plan) => ({
-            ID: plan.metadata.guid,
-            ...servicePlansMap[plan.metadata.guid],
-          }));
+        const servicePlanInfo =
+          servicePlansMap[instance.entity.service_plan_guid];
+        const serviceInfo = serviceNamesMap[instance.entity.service_guid];
+        const serviceDisplayInfo =
+          serviceDisplayNameMap[instance.entity.service_guid];
 
-        // Map technical names to official display names, but because we dont see all possible services in out market place, we assign the technical names to the ones we don't have access to
-        const technicalServiceName =
-          serviceNamesMap[instance.entity.service_guid];
-        const officialServiceName =
-          serviceNameMappings[technicalServiceName] || technicalServiceName;
         map[instance.metadata.guid] = {
           serviceInstanceName: instance.entity.name,
           serviceID: instance.entity.service_guid,
-          serviceName: technicalServiceName,
-          serviceDisplayName: officialServiceName,
-          //serviceName: serviceNamesMap[instance.entity.service_guid],
+          serviceName: serviceInfo,
+          serviceDisplayName: serviceDisplayInfo,
           serviceType: instance.entity.type,
           serviceSpaceID: instance.entity.space_guid,
           servicePlanID: servicePlanInfo,
@@ -341,6 +344,8 @@ module.exports = cds.service.impl(async function () {
           .filter((binding) => binding.entity.app_guid === app.metadata.guid)
           .map((binding) => ({
             ID: binding.entity.service_instance_guid,
+            subAccountID:
+              binding.entity.credentials?.uaa?.subaccountid || 'Unknown',
             ...serviceInstancesMap[binding.entity.service_instance_guid],
           }));
 

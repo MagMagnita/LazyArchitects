@@ -24,8 +24,9 @@ export interface ServiceInstanceDetails {
   serviceName: string;
   serviceDisplayName: string;
   serviceType: string;
-  servicePlanID: ServicePlanData[];
+  servicePlanID: ServicePlanData;
   serviceSpaceID: string;
+  subAccountID: string;
 }
 
 export interface AppDetailsData {
@@ -49,11 +50,14 @@ export interface SpaceDetailsData {
 }
 
 export default function DiagramPage() {
-  const [appDetailsData, setAppDetailsData] = useState<AppDetailsData | undefined>(undefined);
+  const [appDetailsData, setAppDetailsData] = useState<
+    AppDetailsData | undefined
+  >(undefined);
   const [spaces, setSpaces] = useState<SpaceDetailsData[]>([]);
-  const [servicePlan, setServicePlan] = useState<ServicePlanData[]>([]);
   const [organizationName, setOrganizationName] = useState<string | null>(null);
-  const [selectedAppName, setSelectedAppName] = useState<string | undefined>(undefined);
+  const [selectedAppName, setSelectedAppName] = useState<string | undefined>(
+    undefined
+  );
   const [selectedSpace, setSelectedSpace] = useState<string | null>(null);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +68,9 @@ export default function DiagramPage() {
   useEffect(() => {
     const fetchSpaceDetails = async () => {
       try {
-        const response = await axios.get(`${serverUrl}/odata/v4/catalog/Spaces`);
+        const response = await axios.get(
+          `${serverUrl}/odata/v4/catalog/Spaces`
+        );
         console.log('API Response:', response.data);
 
         const spacesData: SpaceDetailsData[] = response.data.value;
@@ -75,8 +81,6 @@ export default function DiagramPage() {
           return;
         }
 
-        // Assume all spaces belong to the same organization and get the organization name from the first space
-        //TODO: doublecheck this because it might not be the correct logic
         const orgName = spacesData[0].organization;
         const allBelongToSameOrg = spacesData.every(
           (space: SpaceDetailsData) => space.organization === orgName
@@ -143,32 +147,6 @@ export default function DiagramPage() {
     console.log('Updated appDetailsData:', appDetailsData);
   }, [appDetailsData]);
 
-  // useEffect(() => {
-  //   const fetchServicePlanDetails = async () => {
-  //     console.log('Fetching service plan details');
-  //     try{
-  //       const response = await axios.get(`${serverUrl}/odata/v4/catalog/ServicePlan`);
-  //       console.log('API Response', response.data);
-
-  //       const services = appDetailsData?.services;
-  //       const plans = response.data.value;
-  //       if(services){
-  //         services.forEach(service => {
-  //           const plan = plans.find((plan: ServicePlanData ) => plan.ID === service.servicePlan)
-  //           setServicePlan(plan);
-  //           console.log(plan);
-  //           setError(null);
-  //         } else {
-  //           setError('Service Plan not found');
-  //         }
-  //         setLoading(false);
-  //         });
-  //       }
-
-  //     }
-  //   }
-  // })
-
   const handleDetailLevelChange = (level: 'L0' | 'L1' | 'L2') => {
     setDetailLevel(level);
   };
@@ -177,12 +155,13 @@ export default function DiagramPage() {
     setSelectedAppName(appName);
     setAppDetailsData(undefined);
     setLoadingAppDetails(true);
-    setDetailLevel('L2'); // Automatically switch to L2 detail level when an app is selected
+    setDetailLevel('L2');
   };
 
   const handleSpaceSelection = (spaceId: string) => {
     setSelectedSpaceId(spaceId);
-    setDetailLevel('L1'); // Automatically switch to L1 detail level when a space is selected
+    setSelectedSpace(spaceId);
+    setDetailLevel('L1');
   };
 
   if (loading) {
@@ -200,6 +179,7 @@ export default function DiagramPage() {
   if (!spaces.length) {
     return <div>No details available</div>;
   }
+
   return (
     <DiagramProvider>
       <div
@@ -207,10 +187,10 @@ export default function DiagramPage() {
           display: 'flex',
           boxSizing: 'border-box',
           flexDirection: 'column',
-          height: 'calc(100vh - 52px)', // this is the height of the header
+          height: 'calc(100vh - 52px)',
           margin: '0 auto',
           backgroundColor: '#f7f7f7',
-          padding: '16px', // consistent padding
+          padding: '16px',
         }}
       >
         <div
@@ -238,7 +218,6 @@ export default function DiagramPage() {
                 padding: '16px',
                 display: 'flex',
                 flexDirection: 'column',
-                // maxWidth: '1000px',
               }}
             >
               <Diagram
@@ -269,15 +248,17 @@ export default function DiagramPage() {
                 flexDirection: 'column',
               }}
             >
-            <DiagramSettings
-      onDetailLevelChange={handleDetailLevelChange}
-  currentDetailLevel={detailLevel}
-      appDetails={appDetailsData}
-  spaces={spaces}
-  selectedSpace={selectedSpace}
-  selectedAppName={selectedAppName}
-  spaceDetails={spaces.find(space => space.ID === selectedSpaceId) || null} 
-    />
+              <DiagramSettings
+                onDetailLevelChange={handleDetailLevelChange}
+                currentDetailLevel={detailLevel}
+                appDetails={appDetailsData}
+                spaces={spaces}
+                selectedSpace={selectedSpace}
+                selectedAppName={selectedAppName}
+                spaceDetails={
+                  spaces.find((space) => space.ID === selectedSpaceId) || null
+                }
+              />
             </div>
           </div>
         </div>
@@ -293,12 +274,11 @@ export default function DiagramPage() {
             <div
               style={{
                 flex: '1',
-                maxWidth: 'calc(100% - 32px)', // to ensure it doesn't overflow
+                maxWidth: 'calc(100% - 32px)',
                 backgroundColor: '#ffffff',
                 borderRadius: '8px',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                 padding: '16px',
-                // maxWidth: '1610px',
               }}
             >
               <DiagramServiceDetails services={appDetailsData.services} />

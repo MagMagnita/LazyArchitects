@@ -127,18 +127,19 @@ const DiagramServiceDetails: React.FC<DiagramServiceDetailsProps> = ({
                         <strong>Service ID:</strong> {service.serviceID}
                       </div>
                       <div style={{ padding: '3px 0' }}>
-                        <strong> Service Name:</strong> {service.serviceName}
+                        <strong> Service Name:</strong>{' '}
+                        {service.serviceDisplayName}
                       </div>
                       <div style={{ padding: '3px 0' }}>
                         <strong>Type:</strong> {service.serviceType}
                       </div>
                       <div style={{ padding: '3px 0' }}>
                         <strong>Plan:</strong>{' '}
-                        {service.servicePlanID[0].servicePlanName}
+                        {service.servicePlanID.servicePlanName}
                       </div>
                       <div style={{ padding: '3px 0' }}>
                         <strong>Paid:</strong>{' '}
-                        {service.servicePlanID[0].isFree ? 'No' : 'Yes'}
+                        {service.servicePlanID.isFree ? 'No' : 'Yes'}
                       </div>
                     </div>
                   )}

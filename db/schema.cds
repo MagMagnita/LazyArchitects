@@ -6,6 +6,7 @@ entity Services: cuid {
     name          : String;
     service       : String;
     plan          : String;
+    displayName: String;
     instances     : Association to many ServiceInstances;
 }
 
@@ -18,6 +19,7 @@ entity ServiceInstances: cuid {
     serviceType: String;
     servicePlanID: String;
     serviceSpaceID: String;
+    subAccountID   : String;
     boundApps     : String; 
     }
 
@@ -53,6 +55,7 @@ entity ServiceBindings: cuid {
     appName          : String;
     serviceInstanceID: String;
     serviceName      : String;
+    subAccountID   : String;
 }
 
 entity AccountInformation {

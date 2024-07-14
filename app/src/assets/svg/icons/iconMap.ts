@@ -47,7 +47,7 @@ export const serviceIcons: IconMapping = {
   'auditlog-management': auditLogMngmtIcon,
   'cicd-service': contIntegrIcon,
   'feature-flags': featureFlagsIcon,
-  'html5-aps-repo': html5ApplRepoIcon,
+  'html5-apps-repo': html5ApplRepoIcon,
   'malware-scanner': malwareScanIcon,
   'one-mds': masterDataIntegrIcon,
   print: printIcon,

@@ -13,7 +13,6 @@ import {
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { useDiagram } from './DiagramContext';
-import axios from 'axios';
 import '../../Components/DisplayDiagramComponent.css';
 
 const serverUrl = process.env.REACT_APP_SERVER_URL;
@@ -32,7 +31,7 @@ export interface ServiceInstanceDetails {
   serviceID: string;
   serviceName: string;
   serviceType: string;
-  servicePlanID: ServicePlanData[];
+  servicePlanID: ServicePlanData;
   serviceSpaceID: string;
 }
 
@@ -86,11 +85,20 @@ export default function DiagramSettings({
 }: DiagramSettingsProps) {
   const [openDialog, setOpenDialog] = useState(false);
   const [fileType, setFileType] = useState('png');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const diagramRef = useDiagram();
 
   const handleLevelChange = (event: any) => {
     const selectedLevel = event.detail.item.text as 'L0' | 'L1' | 'L2';
-    onDetailLevelChange(selectedLevel);
+
+    if (selectedLevel === 'L1' && !selectedSpace) {
+      setErrorMessage('No space selected from diagram!');
+    } else if (selectedLevel === 'L2' && !selectedAppName) {
+      setErrorMessage('No app selected from diagram!');
+    } else {
+      setErrorMessage(null);
+      onDetailLevelChange(selectedLevel);
+    }
   };
 
   const handleExport = () => {
@@ -138,42 +146,71 @@ export default function DiagramSettings({
   const handleShare = () => {
     if (currentDetailLevel === 'L0' && spaces.length > 0) {
       const spaceDetails = spaces
-        .map(space => `Space Name: ${space.name}\nOrganization: ${space.organization}`)
+        .map(
+          (space) =>
+            `Space Name: ${space.name}\nOrganization: ${space.organization}`
+        )
         .join('\n\n');
 
       const email = 'recipient@example.com';
       const subject = 'Shared Diagram - L0 Level';
-      const body = `The diagram attached has information regarding:\nSpaces in the organization:\n\n${spaceDetails.replace(/\n/g, '\n')}`;
+      const body = `The diagram attached has information regarding:\nSpaces in the organization:\n\n${spaceDetails.replace(
+        /\n/g,
+        '\n'
+      )}`;
 
-      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(
+        subject
+      )}&body=${encodeURIComponent(body)}`;
 
       window.location.href = mailtoLink;
-    } else if (currentDetailLevel === 'L1' && spaceDetails) { // Use spaceDetails prop here
-      const apps = spaceDetails.applications.map(app => `  - ${app.name}`).join('\n');
+    } else if (currentDetailLevel === 'L1' && spaceDetails) {
+      // Use spaceDetails prop here
+      const apps = spaceDetails.applications
+        .map((app) => `  - ${app.name}`)
+        .join('\n');
       const spaceDetail = `Space Name: ${spaceDetails.name}\nOrganization: ${spaceDetails.organization}\nApplications:\n${apps}`;
 
       const email = 'recipient@example.com';
       const subject = 'Shared Diagram - L1 Level';
-      const body = `The diagram attached has information regarding:\nSpace and its applications:\n\n${spaceDetail.replace(/\n/g, '\n')}`;
+      const body = `The diagram attached has information regarding:\nSpace and its applications:\n\n${spaceDetail.replace(
+        /\n/g,
+        '\n'
+      )}`;
 
-      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(
+        subject
+      )}&body=${encodeURIComponent(body)}`;
 
       window.location.href = mailtoLink;
     } else if (currentDetailLevel === 'L2' && appDetails) {
       const serviceDetails = appDetails.services
-        .map(service => `Service Name: ${service.serviceName}\nService Type: ${service.serviceType}\nService Plan: ${service.servicePlanID}\nService Space: ${service.serviceSpaceID}`)
+        .map(
+          (service) =>
+            `Service Name: ${service.serviceName}\nService Type: ${service.serviceType}\nService Plan: ${service.servicePlanID}\nService Space: ${service.serviceSpaceID}`
+        )
         .join('\n\n');
 
       const appDetail = `App Name: ${appDetails.name}\nState: ${appDetails.state}\nInstances: ${appDetails.instances}\nMemory: ${appDetails.memory} MB\nDisk: ${appDetails.disk} MB\nBuildpack: ${appDetails.buildpack}\nURLs: ${appDetails.urls}\n\nServices:\n${serviceDetails}`;
 
       const email = 'recipient@example.com';
       const subject = 'Shared Diagram - L2 Level';
-      const body = `The diagram attached has information regarding the application and its services:\n\n${appDetail.replace(/\n/g, '\n')}`;
+      const body = `The diagram attached has information regarding the application and its services:\n\n${appDetail.replace(
+        /\n/g,
+        '\n'
+      )}`;
 
-      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(
+        subject
+      )}&body=${encodeURIComponent(body)}`;
 
       window.location.href = mailtoLink;
     }
+  };
+
+  const showError = (message: string) => {
+    setErrorMessage(message);
+    setTimeout(() => setErrorMessage(null), 3000);
   };
 
   return (
@@ -213,13 +250,27 @@ export default function DiagramSettings({
                 <SideNavigationItem
                   text='L1'
                   selected={currentDetailLevel === 'L1'}
+                  disabled={!selectedSpace}
+                  onClick={() =>
+                    !selectedSpace &&
+                    showError('No space selected from diagram!')
+                  }
                 />
                 <SideNavigationItem
                   text='L2'
                   selected={currentDetailLevel === 'L2'}
+                  disabled={!selectedAppName}
+                  onClick={() =>
+                    !selectedAppName &&
+                    showError('No app selected from diagram!')
+                  }
                 />
               </SideNavigation>
-
+              {errorMessage && (
+                <p style={{ color: 'red', fontWeight: 'bold' }}>
+                  {errorMessage}
+                </p>
+              )}
               <Button
                 design='Emphasized'
                 onClick={handleExport}
