@@ -22,6 +22,7 @@ const serviceNameMappings = {
   'enterprise-messaging': 'Event Mesh',
   'xfs-runtime': 'Extension Factory, serverless runtime',
   'feature-flags': 'Feature Flags Service',
+  adsrestapi: 'Forms Service by Adobe API',
   functions: 'Functions',
   'html5-aps-repo': 'HTML5 Application Repository Service',
   jobscheduler: 'Job Scheduling Service',

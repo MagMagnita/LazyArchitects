@@ -54,3 +54,10 @@ entity ServiceBindings: cuid {
     serviceInstanceID: String;
     serviceName      : String;
 }
+
+entity AccountInformation {
+  globalAccountName : String;
+  globalAccountID   : String;
+  subAccountName    : String;
+  subAccountID      : String;
+}

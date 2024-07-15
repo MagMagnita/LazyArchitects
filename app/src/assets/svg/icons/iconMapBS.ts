@@ -33,8 +33,10 @@ export const serviceIcons = {
   'xfs-runtime': 'Extension Factory, serverless runtime',
   'feature-flags':
     'app/src/assets/svg/icons/10028-sap-feature-flags-service_sd.svg',
+  adsrestapi:
+    'https://digitalmarketplace-sapcpprd.s3.eu-central-1.amazonaws.com/3TGg9-0g-5qIIYW44NcAnUr3xC8n9a1p-xgqiK2zaWRBBg07hOTGW5H1up8FbXof.svg',
   functions: 'Functions',
-  'html5-aps-repo':
+  'html5-apps-repo':
     'app/src/assets/svg/icons/10030-sap-html5-application-repository-service-for-sap-btp_sd.svg',
   jobscheduler:
     'app/src/assets/svg/icons/20090-sap-job-scheduling-service_sd.svg',
