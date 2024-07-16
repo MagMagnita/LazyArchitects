@@ -181,7 +181,7 @@ export default function DiagramSettings({
       const serviceDetails = appDetails.services
         .map(
           (service) =>
-            `Service Name: ${service.serviceName}\nService Type: ${service.serviceType}\nService Plan: ${service.servicePlanID}\nService Space: ${service.serviceSpaceID}`
+            `Service Name: ${service.serviceName}\nService Type: ${service.serviceType}\nService Plan: ${service.servicePlanID.servicePlanName}\nService Space: ${service.serviceSpaceID}`
         )
         .join('\n\n');
 
