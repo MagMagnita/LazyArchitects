@@ -146,7 +146,7 @@ export default function DiagramSettings({
         )
         .join('\n\n');
 
-      const email = 'recipient@example.com';
+      const email = '';
       const subject = 'Shared Diagram - L0 Level';
       const body = `The diagram attached has information regarding:\nSpaces in the organization:\n\n${spaceDetails.replace(
         /\n/g,
@@ -165,7 +165,7 @@ export default function DiagramSettings({
         .join('\n');
       const spaceDetail = `Space Name: ${spaceDetails.name}\nOrganization: ${spaceDetails.organization}\nApplications:\n${apps}`;
 
-      const email = 'recipient@example.com';
+      const email = '';
       const subject = 'Shared Diagram - L1 Level';
       const body = `The diagram attached has information regarding:\nSpace and its applications:\n\n${spaceDetail.replace(
         /\n/g,
@@ -187,7 +187,7 @@ export default function DiagramSettings({
 
       const appDetail = `App Name: ${appDetails.name}\nState: ${appDetails.state}\nInstances: ${appDetails.instances}\nMemory: ${appDetails.memory} MB\nDisk: ${appDetails.disk} MB\nBuildpack: ${appDetails.buildpack}\nURLs: ${appDetails.urls}\n\nServices:\n${serviceDetails}`;
 
-      const email = 'recipient@example.com';
+      const email = '';
       const subject = 'Shared Diagram - L2 Level';
       const body = `The diagram attached has information regarding the application and its services:\n\n${appDetail.replace(
         /\n/g,

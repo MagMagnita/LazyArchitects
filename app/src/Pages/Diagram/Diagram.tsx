@@ -108,7 +108,7 @@ export default function Diagram({
               style={{
                 border: '2px solid #0070F2',
                 borderRadius: '15px',
-                backgroundColor: '#EBF8FF',
+                backgroundColor: ' ',
                 padding: '25px',
                 paddingTop: '15px',
                 flex: 1,
