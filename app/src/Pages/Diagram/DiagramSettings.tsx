@@ -305,10 +305,18 @@ export default function DiagramSettings({
                     <Option value='pdf'>PDF</Option>
                   </Select>
                   <div style={{ marginTop: '16px' }}>
-                    <Button design='Emphasized' style={{ margin: '10px' }} onClick={handleSave}>
+                    <Button
+                      design='Emphasized'
+                      style={{ margin: '10px' }}
+                      onClick={handleSave}
+                    >
                       Save
                     </Button>
-                    <Button design='Transparent' style={{ margin: '10px' }} onClick={handleDialogClose}>
+                    <Button
+                      design='Transparent'
+                      style={{ margin: '10px' }}
+                      onClick={handleDialogClose}
+                    >
                       Cancel
                     </Button>
                   </div>
