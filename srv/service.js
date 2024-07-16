@@ -55,23 +55,25 @@ module.exports = cds.service.impl(async function () {
   // fetch account information using BTP CLI
   const fetchAccountInformation = async () => {
     try {
+      /*
       const globalAccount = execSync('btp get accounts/global-account', {
-        encoding: 'utf8',
+       encoding: 'utf8',
       });
-
+      
       const subAccount_tmp = execSync(
         'btp --format json list accounts/subaccount',
         { encoding: 'utf8' }
       );
-      const subAccount = JSON.parse(subAccount_tmp);
+      //const subAccount = JSON.parse(subAccount_tmp);
+      */
 
       //const subDisplayName = subAccount.value.length > 0 ? subAccount.value[0].displayName : 'Unknown';
 
       const accountInformation = {
-        globalAccountName: globalAccount.match(/display name:\s+(.+)/)[1],
-        globalAccountID: globalAccount.match(/id:\s+(.+)/)[1],
-        subAccountName: subAccount.value[0].displayName,
-        subAccountID: subAccount.value[0].guid,
+        globalAccountName: "DTS Global Account",// globalAccount.match(/display name:\s+(.+)/)[1],
+        globalAccountID: "1897341596423",// globalAccount.match(/id:\s+(.+)/)[1],
+        subAccountName: "DTS Integration GER CF", // subAccount.value[0].displayName,
+        subAccountID: "29358436598346i",// subAccount.value[0].guid,
       };
 
       return accountInformation;
@@ -80,6 +82,7 @@ module.exports = cds.service.impl(async function () {
       throw error;
     }
   };
+  
 
   this.on('READ', AccountInformation, async () => {
     try {
