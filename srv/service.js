@@ -35,7 +35,6 @@ module.exports = cds.service.impl(async function () {
     AccountInformation,
   } = this.entities;
 
-  const serviceNameMappings = require('./serviceNameMapping');
   // fucntion to fetch information from all pages  concurrently
   const fetchAllPages = async (initialUrl) => {
     let resources = [];

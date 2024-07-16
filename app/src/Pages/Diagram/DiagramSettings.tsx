@@ -65,8 +65,8 @@ export interface SpaceDetailsData {
 }
 
 interface DiagramSettingsProps {
-  onDetailLevelChange: (level: 'L0' | 'L1' | 'L2') => void;
-  currentDetailLevel: 'L0' | 'L1' | 'L2';
+  onDetailLevelChange: (level: 'Level 0' | 'Level 1' | 'Level 2') => void;
+  currentDetailLevel: 'Level 0' | 'Level 1' | 'Level 2';
   appDetails?: AppDetailsData;
   spaces: SpaceDetailsData[];
   selectedSpace?: string | null;
@@ -89,16 +89,10 @@ export default function DiagramSettings({
   const diagramRef = useDiagram();
 
   const handleLevelChange = (event: any) => {
-    const selectedLevel = event.detail.item.text as 'L0' | 'L1' | 'L2';
-
-    if (selectedLevel === 'L1' && !selectedSpace) {
-      setErrorMessage('No space selected from diagram!');
-    } else if (selectedLevel === 'L2' && !selectedAppName) {
-      setErrorMessage('No app selected from diagram!');
-    } else {
-      setErrorMessage(null);
-      onDetailLevelChange(selectedLevel);
-    }
+    const selectedLevel = event.detail.item.text as
+      | 'Level 0'
+      | 'Level 1'
+      | 'Level 2';
   };
 
   const handleExport = () => {
@@ -144,7 +138,7 @@ export default function DiagramSettings({
   };
 
   const handleShare = () => {
-    if (currentDetailLevel === 'L0' && spaces.length > 0) {
+    if (currentDetailLevel === 'Level 0' && spaces.length > 0) {
       const spaceDetails = spaces
         .map(
           (space) =>
@@ -164,7 +158,7 @@ export default function DiagramSettings({
       )}&body=${encodeURIComponent(body)}`;
 
       window.location.href = mailtoLink;
-    } else if (currentDetailLevel === 'L1' && spaceDetails) {
+    } else if (currentDetailLevel === 'Level 1' && spaceDetails) {
       // Use spaceDetails prop here
       const apps = spaceDetails.applications
         .map((app) => `  - ${app.name}`)
@@ -183,7 +177,7 @@ export default function DiagramSettings({
       )}&body=${encodeURIComponent(body)}`;
 
       window.location.href = mailtoLink;
-    } else if (currentDetailLevel === 'L2' && appDetails) {
+    } else if (currentDetailLevel === 'Level 2' && appDetails) {
       const serviceDetails = appDetails.services
         .map(
           (service) =>
@@ -210,8 +204,19 @@ export default function DiagramSettings({
 
   const showError = (message: string) => {
     setErrorMessage(message);
-    setTimeout(() => setErrorMessage(null), 3000);
+    setTimeout(() => setErrorMessage(null), 6000);
   };
+
+  const handleLevelSelection = (level: 'Level 0' | 'Level 1' | 'Level 2') => {
+    setErrorMessage(null);
+    onDetailLevelChange(level);
+  };
+
+  useEffect(() => {
+    if (selectedSpace || selectedAppName) {
+      setErrorMessage(null);
+    }
+  }, [selectedSpace, selectedAppName]);
 
   return (
     <>
@@ -244,25 +249,28 @@ export default function DiagramSettings({
                 onSelectionChange={handleLevelChange}
               >
                 <SideNavigationItem
-                  text='L0'
-                  selected={currentDetailLevel === 'L0'}
+                  text='Level 0'
+                  selected={currentDetailLevel === 'Level 0'}
+                  onClick={() => handleLevelSelection('Level 0')}
                 />
                 <SideNavigationItem
-                  text='L1'
-                  selected={currentDetailLevel === 'L1'}
+                  text='Level 1'
+                  selected={currentDetailLevel === 'Level 1'}
                   disabled={!selectedSpace}
                   onClick={() =>
-                    !selectedSpace &&
-                    showError('No space selected from diagram!')
+                    selectedSpace
+                      ? handleLevelSelection('Level 1')
+                      : showError('No space selected from diagram!')
                   }
                 />
                 <SideNavigationItem
-                  text='L2'
-                  selected={currentDetailLevel === 'L2'}
+                  text='Level 2'
+                  selected={currentDetailLevel === 'Level 2'}
                   disabled={!selectedAppName}
                   onClick={() =>
-                    !selectedAppName &&
-                    showError('No app selected from diagram!')
+                    selectedAppName
+                      ? handleLevelSelection('Level 2')
+                      : showError('No app selected from diagram!')
                   }
                 />
               </SideNavigation>

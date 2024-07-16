@@ -1,11 +1,9 @@
-import { useParams } from 'react-router-dom';
-import DisplayAppDetails from './DisplayAppDetails';
-import DiagramSettings from './DiagramSettings';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { useState, useEffect } from 'react';
 import { DiagramProvider } from './DiagramContext';
-import DiagramServiceDetails from './DiagramServiceDetails';
 import Diagram from './Diagram';
+import DiagramSettings from './DiagramSettings';
+import DiagramServiceDetails from './DiagramServiceDetails';
 
 const serverUrl = process.env.REACT_APP_SERVER_URL;
 
@@ -49,11 +47,21 @@ export interface SpaceDetailsData {
   applications: { name: string }[];
 }
 
+export interface AccountDetailsData {
+  globalAccountName: string;
+  globalAccountID: string;
+  subAccountName: string;
+  subAccountID: string;
+}
+
 export default function DiagramPage() {
   const [appDetailsData, setAppDetailsData] = useState<
     AppDetailsData | undefined
   >(undefined);
   const [spaces, setSpaces] = useState<SpaceDetailsData[]>([]);
+  const [accounts, setAccounts] = useState<AccountDetailsData | undefined>(
+    undefined
+  );
   const [organizationName, setOrganizationName] = useState<string | null>(null);
   const [selectedAppName, setSelectedAppName] = useState<string | undefined>(
     undefined
@@ -63,7 +71,38 @@ export default function DiagramPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingAppDetails, setLoadingAppDetails] = useState<boolean>(false);
-  const [detailLevel, setDetailLevel] = useState<'L0' | 'L1' | 'L2'>('L0');
+  const [detailLevel, setDetailLevel] = useState<
+    'Level 0' | 'Level 1' | 'Level 2'
+  >('Level 0');
+
+  useEffect(() => {
+    const fetchAccountDetails = async () => {
+      try {
+        const response = await axios.get(
+          `${serverUrl}/odata/v4/catalog/AccountInformation`
+        );
+        console.log('API Response:', response.data);
+
+        const accountsData: AccountDetailsData = response.data.value[0]; // Assuming response.data.value is an array
+
+        if (!accountsData) {
+          setError('No accounts found');
+          setLoading(false);
+          return;
+        }
+
+        setAccounts(accountsData);
+        setError(null);
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching account details:', error);
+        setError('Error fetching account details');
+        setLoading(false);
+      }
+    };
+
+    fetchAccountDetails();
+  }, []);
 
   useEffect(() => {
     const fetchSpaceDetails = async () => {
@@ -147,22 +186,29 @@ export default function DiagramPage() {
     console.log('Updated appDetailsData:', appDetailsData);
   }, [appDetailsData]);
 
-  const handleDetailLevelChange = (level: 'L0' | 'L1' | 'L2') => {
-    setDetailLevel(level);
-  };
+  useEffect(() => {
+    console.log('Updated accounts:', accounts);
+  }, [accounts]);
 
-  const handleAppSelection = (appName: string) => {
+  const handleDetailLevelChange = useCallback(
+    (level: 'Level 0' | 'Level 1' | 'Level 2') => {
+      setDetailLevel(level);
+    },
+    []
+  );
+
+  const handleAppSelection = useCallback((appName: string) => {
     setSelectedAppName(appName);
     setAppDetailsData(undefined);
     setLoadingAppDetails(true);
-    setDetailLevel('L2');
-  };
+    setDetailLevel('Level 2');
+  }, []);
 
-  const handleSpaceSelection = (spaceId: string) => {
+  const handleSpaceSelection = useCallback((spaceId: string) => {
     setSelectedSpaceId(spaceId);
     setSelectedSpace(spaceId);
-    setDetailLevel('L1');
-  };
+    setDetailLevel('Level 1');
+  }, []);
 
   if (loading) {
     return <div>Loading...</div>;
@@ -174,10 +220,6 @@ export default function DiagramPage() {
 
   if (error) {
     return <div>{error}</div>;
-  }
-
-  if (!spaces.length) {
-    return <div>No details available</div>;
   }
 
   return (
@@ -222,6 +264,7 @@ export default function DiagramPage() {
             >
               <Diagram
                 spaceDetailsData={spaces}
+                accountDetailsData={accounts}
                 detailLevel={detailLevel}
                 onAppSelect={handleAppSelection}
                 onSpaceSelect={handleSpaceSelection}
@@ -262,7 +305,7 @@ export default function DiagramPage() {
             </div>
           </div>
         </div>
-        {appDetailsData && detailLevel === 'L2' && (
+        {appDetailsData && detailLevel === 'Level 2' && (
           <div
             style={{
               display: 'flex',

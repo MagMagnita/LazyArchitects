@@ -8,7 +8,11 @@ import {
   Popover,
   Title,
 } from '@ui5/webcomponents-react';
-import { SpaceDetailsData, AppDetailsData } from './DiagramPage';
+import {
+  SpaceDetailsData,
+  AppDetailsData,
+  AccountDetailsData,
+} from './DiagramPage';
 import { ReactComponent as PlaceholderService } from '../../assets/svg/icons/10001-placeholder-icon-for-sap-btp-services_sd.svg';
 import { ReactComponent as CFRuntimeIcon } from '../../assets/svg/icons/10017-sap-btp_cloud-foundry-runtime_sd.svg';
 import { ReactComponent as SapLogo } from '../../assets/svg/icons/sap_logo.svg';
@@ -24,8 +28,9 @@ import ServiceIcon from './ServiceIcon';
 
 interface DiagramProps {
   spaceDetailsData: SpaceDetailsData[];
+  accountDetailsData?: AccountDetailsData;
   appDetailsData?: AppDetailsData | null;
-  detailLevel: 'L0' | 'L1' | 'L2';
+  detailLevel: 'Level 0' | 'Level 1' | 'Level 2';
   onAppSelect: (appName: string) => void;
   onSpaceSelect: (space: string) => void;
   selectedApp?: AppDetailsData | null;
@@ -34,6 +39,7 @@ interface DiagramProps {
 
 export default function Diagram({
   spaceDetailsData,
+  accountDetailsData,
   detailLevel,
   onAppSelect,
   onSpaceSelect,
@@ -57,7 +63,7 @@ export default function Diagram({
     return state.toLowerCase() === 'started' ? 'green' : 'red';
   };
 
-  if (detailLevel === 'L0') {
+  if (detailLevel === 'Level 0') {
     return (
       <Card
         style={{ height: '100%' }}
@@ -87,7 +93,7 @@ export default function Diagram({
             }}
           >
             <Title level='H3'>
-              Diagram for the Account: {spaceDetailsData[0].organization}
+              Diagram for the Account: {accountDetailsData?.globalAccountName}
             </Title>
           </div>
           <div
@@ -114,7 +120,7 @@ export default function Diagram({
                   level='H5'
                   style={{ paddingTop: '16px', paddingLeft: '5px' }}
                 >
-                  BTP Global Account: {spaceDetailsData[0].organization}
+                  BTP Global Account: {accountDetailsData?.globalAccountName}
                 </Title>
               </div>
               <div
@@ -137,7 +143,7 @@ export default function Diagram({
                     level='H5'
                     style={{ paddingTop: '16px', paddingLeft: '5px' }}
                   >
-                    Sub Account: {spaceDetailsData[0].organization}
+                    Sub Account: {accountDetailsData?.subAccountName}
                   </Title>
                 </div>
                 {spaceDetailsData ? (
@@ -215,7 +221,7 @@ export default function Diagram({
     );
   }
 
-  if (detailLevel === 'L1' && selectedSpaceId) {
+  if (detailLevel === 'Level 1' && selectedSpaceId) {
     const selectedSpace = spaceDetailsData.find(
       (space) => space.ID === selectedSpaceId
     );
@@ -276,7 +282,7 @@ export default function Diagram({
                   level='H5'
                   style={{ paddingTop: '16px', paddingLeft: '5px' }}
                 >
-                  BTP Global Account: {selectedSpace?.organization}
+                  BTP Global Account: {accountDetailsData?.globalAccountName}
                 </Title>
               </div>
               <div
@@ -299,7 +305,7 @@ export default function Diagram({
                     level='H5'
                     style={{ paddingTop: '16px', paddingLeft: '5px' }}
                   >
-                    Sub Account: {selectedSpace?.organization}
+                    Sub Account: {accountDetailsData?.subAccountName}
                   </Title>
                 </div>
                 <div
@@ -396,7 +402,7 @@ export default function Diagram({
     );
   }
 
-  if (detailLevel === 'L2' && selectedApp) {
+  if (detailLevel === 'Level 2' && selectedApp) {
     const selectedSpace = spaceDetailsData.find(
       (space) => space.ID === selectedSpaceId
     );
@@ -493,7 +499,7 @@ export default function Diagram({
                   level='H5'
                   style={{ paddingTop: '15px', paddingLeft: '5px' }}
                 >
-                  BTP Global Account: {spaceDetailsData[0].organization}
+                  BTP Global Account: {accountDetailsData?.globalAccountName}
                 </Title>
               </div>
               <div
@@ -514,7 +520,7 @@ export default function Diagram({
                   }}
                 >
                   <Title level='H5'>
-                    Sub Account: {spaceDetailsData[0].organization}
+                    Sub Account: {accountDetailsData?.globalAccountName}
                   </Title>
                   <div
                     style={{
@@ -551,7 +557,7 @@ export default function Diagram({
                             fontSize: '10px',
                           }}
                         >
-                          SAP BTP, <br /> Cloud Foundry <br /> Runtime
+                          Cloud Foundry <br /> Runtime
                         </strong>
                       </div>
                     </div>
