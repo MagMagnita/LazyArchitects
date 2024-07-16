@@ -36,7 +36,7 @@ modules:
     path: app
     build-parameters:
         supported-platforms: []
-        build-result: build        # This is the folder containing the build
+        build-result: build
   # ------------------------------------------------------------
 
   # ---------- Service accesed by approuter now ----------------
@@ -54,12 +54,12 @@ modules:
         properties:
           srv-url: ${default-url}
     requires:
-      - name: my-html5-runtime #not sure if needed?
+      - name: my-html5-runtime
       - name: lazyarchitects-destination
       - name: lazyarchitects-auth
 
   #--------------------- APPROUTER MODULE  ---------------------
-  - name: my-approuter # used to be called lazyarchitects
+  - name: my-approuter
   # ------------------------------------------------------------
     type: approuter.nodejs
     path: approuter
@@ -70,7 +70,7 @@ modules:
         group: destinations
         properties:
           name: srv-api
-          url: ~{srv-url} # before ~{srv-api} instead?
+          url: ~{srv-url}
           forwardAuthToken: true
 
 resources:
