@@ -79,7 +79,7 @@ export default function DiagramPage() {
     const fetchAccountDetails = async () => {
       try {
         const response = await axios.get(
-          `${serverUrl}/odata/v4/catalog/AccountInformation`
+          'api/odata/v4/catalog/AccountInformation'
         );
         console.log('API Response:', response.data);
 

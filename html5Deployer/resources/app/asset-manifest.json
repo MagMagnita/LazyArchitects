@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.40238e38.css",
-    "main.js": "/static/js/main.b8a91a5c.js",
+    "main.js": "/static/js/main.419fa22a.js",
     "static/js/155.c44110e1.chunk.js": "/static/js/155.c44110e1.chunk.js",
     "static/js/600.28bbb50f.chunk.js": "/static/js/600.28bbb50f.chunk.js",
     "static/js/453.5565870f.chunk.js": "/static/js/453.5565870f.chunk.js",
@@ -27,7 +27,7 @@
     "static/media/20077-sap-connectivity-service_sd.svg": "/static/media/20077-sap-connectivity-service_sd.e020305789c1b944674b040dc1fe17d5.svg",
     "static/media/32133-sap-integration-suite_api-management_sd.svg": "/static/media/32133-sap-integration-suite_api-management_sd.766be87a01c0cd834bb6ea3d301c4a6c.svg",
     "static/media/20098-service-manager_sd.svg": "/static/media/20098-service-manager_sd.b98b569ccc3467b6e6ae7f660e9e8bac.svg",
-    "static/media/puzzle.svg": "/static/media/puzzle.554b302ac5f5d2e5fc800dbc4c664ca3.svg",
+    "static/media/puzzle.svg": "/static/media/puzzle.9d5799f3b03758217074f1ba65e3c75e.svg",
     "static/media/20076-sap-cloud-transport-management_sd.svg": "/static/media/20076-sap-cloud-transport-management_sd.a2bce7f2d2ab1b85606507c466d82175.svg",
     "static/media/31026-sap-document-management-service_sd.svg": "/static/media/31026-sap-document-management-service_sd.0cdbb1784a19c07a240cd8768a23f5a4.svg",
     "static/media/31037-sap-integration-suite_event-mesh_sd.svg": "/static/media/31037-sap-integration-suite_event-mesh_sd.47cccfe61a2f9c524f6db1d314f48b58.svg",
@@ -41,18 +41,18 @@
     "static/media/20083-sap-hana-cloud_sd.svg": "/static/media/20083-sap-hana-cloud_sd.19bff3d3400bf13dd68be05c83446ed5.svg",
     "static/media/10028-sap-feature-flags-service_sd.svg": "/static/media/10028-sap-feature-flags-service_sd.85dbff84356db3c39cf1d2f68fdd04ba.svg",
     "static/media/10002-cloud-integration-automation_sd.svg": "/static/media/10002-cloud-integration-automation_sd.3013a0f9528fe5800f6207d230830969.svg",
-    "static/media/sap_logo.svg": "/static/media/sap_logo.2370c5ecdf280ddfd19b85c52f899f01.svg",
+    "static/media/sap_logo.svg": "/static/media/sap_logo.777be434a896d63823400fddf01a5a4c.svg",
     "static/media/extension_service.svg": "/static/media/extension_service.74267b72a8c1d8c9a76432dcf8c5ca24.svg",
     "static/media/process_visibility_service.svg": "/static/media/process_visibility_service.93b62ae429a68998df5f1977724f060e.svg",
     "index.html": "/index.html",
     "main.40238e38.css.map": "/static/css/main.40238e38.css.map",
-    "main.b8a91a5c.js.map": "/static/js/main.b8a91a5c.js.map",
+    "main.419fa22a.js.map": "/static/js/main.419fa22a.js.map",
     "155.c44110e1.chunk.js.map": "/static/js/155.c44110e1.chunk.js.map",
     "600.28bbb50f.chunk.js.map": "/static/js/600.28bbb50f.chunk.js.map",
     "453.5565870f.chunk.js.map": "/static/js/453.5565870f.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.40238e38.css",
-    "static/js/main.b8a91a5c.js"
+    "static/js/main.419fa22a.js"
   ]
 }
