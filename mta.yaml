@@ -39,7 +39,7 @@ modules:
         build-result: build
   # ------------------------------------------------------------
 
-  # ---------- Service accesed by approuter now ----------------
+  # ---------- Service accesed by approuter --------------------
   - name: lazyarchitects-srv
     type: nodejs
     path: gen/srv
@@ -50,13 +50,14 @@ modules:
     build-parameters:
       builder: npm
     provides:
-      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+      - name: srv-api # required by consumers of CAP services
         properties:
           srv-url: ${default-url}
     requires:
       - name: my-html5-runtime
       - name: lazyarchitects-destination
       - name: lazyarchitects-auth
+  # ------------------------------------------------------------
 
   #--------------------- APPROUTER MODULE  ---------------------
   - name: my-approuter
@@ -117,7 +118,9 @@ resources:
       service: destination
       service-plan: lite
 
+# --------------------- XSUAA Instance ------------------------
   - name: lazyarchitects-auth
+# -------------------------------------------------------------
     type: org.cloudfoundry.managed-service
     parameters:
       service: xsuaa
@@ -126,3 +129,4 @@ resources:
       config:
         xsappname: lazyarchitects-${org}-${space}
         tenant-mode: dedicated
+# -------------------------------------------------------------
