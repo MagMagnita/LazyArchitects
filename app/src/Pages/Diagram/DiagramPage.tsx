@@ -78,6 +78,7 @@ export default function DiagramPage() {
   useEffect(() => {
     const fetchAccountDetails = async () => {
       try {
+        // for development replace "api" with "http://localhost:4004" or whatever localhost port you are using
         const response = await axios.get(
           'api/odata/v4/catalog/AccountInformation'
         );
@@ -107,8 +108,9 @@ export default function DiagramPage() {
   useEffect(() => {
     const fetchSpaceDetails = async () => {
       try {
+        // for development replace "api" with "http://localhost:4004" or whatever localhost port you are using
         const response = await axios.get(
-          `api/odata/v4/catalog/Spaces`
+          'api/odata/v4/catalog/Spaces'
         );
         console.log('API Response:', response.data);
 
@@ -152,7 +154,8 @@ export default function DiagramPage() {
       console.log(`Fetching details for app with name: ${selectedAppName}`);
 
       try {
-        const response = await axios.get(`api/odata/v4/catalog/Apps`);
+        // for development replace "api" with "http://localhost:4004" or whatever localhost port you are using
+        const response = await axios.get('api/odata/v4/catalog/Apps');
         console.log('API Response:', response.data);
 
         const apps = response.data.value;

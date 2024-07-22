@@ -2,14 +2,6 @@ const cds = require('@sap/cds');
 const { execSync } = require('child_process');
 
 /*
-// Hardcoded credentials for demonstration purposes
-const cfApiUrl = "https://api.cf.eu10.hana.ondemand.com";
-const cfEmail = "kriskokona@gmail.com";
-const cfPassword = "Hamamet2000!";
-const cfSpace = "dev";
-const cfOrg = "cf-dts-integration-de";
-
-
 async function cfLogin() {
   try {
     execSync(
