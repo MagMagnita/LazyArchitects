@@ -1,7 +1,9 @@
 const cds = require('@sap/cds');
 const { execSync } = require('child_process');
+const cfenv = require('cfenv');
 
 /*
+// ol way of loging in by connecting to the CF CLI
 async function cfLogin() {
   try {
     execSync(
@@ -17,6 +19,16 @@ async function cfLogin() {
 */
 
 module.exports = cds.service.impl(async function () {
+
+  /*
+  // Just for illustration how you could use the environment credentials to connect to some additional stuff like the BTP CLI
+  // (which can only be done via the command line) since there is no open available rest api
+  const appEnv = cfenv.getAppEnv();
+  const myCredentials = appEnv.getServiceCreds('my-credentials');
+  const username = myCredentials.username;
+  const password = myCredentials.password;
+  */
+ 
   const {
     Services,
     ServiceInstances,
