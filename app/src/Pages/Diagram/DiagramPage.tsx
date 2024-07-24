@@ -4,6 +4,12 @@ import { DiagramProvider } from './DiagramContext';
 import Diagram from './Diagram';
 import DiagramSettings from './DiagramSettings';
 import DiagramServiceDetails from './DiagramServiceDetails';
+import {
+  BusyIndicator,
+  Card,
+  MessageStrip,
+  Title,
+} from '@ui5/webcomponents-react';
 
 const serverUrl = process.env.REACT_APP_SERVER_URL;
 
@@ -69,7 +75,8 @@ export default function DiagramPage() {
   const [selectedSpace, setSelectedSpace] = useState<string | null>(null);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loadingAccounts, setLoadingAccounts] = useState<boolean>(true);
+  const [loadingSpaces, setLoadingSpaces] = useState<boolean>(true);
   const [loadingAppDetails, setLoadingAppDetails] = useState<boolean>(false);
   const [detailLevel, setDetailLevel] = useState<
     'Level 0' | 'Level 1' | 'Level 2'
@@ -77,6 +84,7 @@ export default function DiagramPage() {
 
   useEffect(() => {
     const fetchAccountDetails = async () => {
+      setLoadingAccounts(true);
       try {
         // for development replace "api" with "http://localhost:4004" or whatever localhost port you are using
         const response = await axios.get(
@@ -84,21 +92,19 @@ export default function DiagramPage() {
         );
         console.log('API Response:', response.data);
 
-        const accountsData: AccountDetailsData = response.data.value[0]; // Assuming response.data.value is an array
+        const accountsData: AccountDetailsData = response.data.value[0];
 
         if (!accountsData) {
           setError('No accounts found');
-          setLoading(false);
-          return;
+        } else {
+          setAccounts(accountsData);
+          setError(null);
         }
-
-        setAccounts(accountsData);
-        setError(null);
-        setLoading(false);
       } catch (error) {
         console.error('Error fetching account details:', error);
         setError('Error fetching account details');
-        setLoading(false);
+      } finally {
+        setLoadingAccounts(false);
       }
     };
 
@@ -107,6 +113,7 @@ export default function DiagramPage() {
 
   useEffect(() => {
     const fetchSpaceDetails = async () => {
+      setLoadingSpaces(true);
       try {
         // for development replace "api" with "http://localhost:4004" or whatever localhost port you are using
         const response = await axios.get(
@@ -118,29 +125,25 @@ export default function DiagramPage() {
 
         if (spacesData.length === 0) {
           setError('No spaces found');
-          setLoading(false);
-          return;
+        } else {
+          const orgName = spacesData[0].organization;
+          const allBelongToSameOrg = spacesData.every(
+            (space: SpaceDetailsData) => space.organization === orgName
+          );
+
+          if (!allBelongToSameOrg) {
+            setError('Spaces belong to different organizations');
+          } else {
+            setSpaces(spacesData);
+            setOrganizationName(orgName);
+            setError(null);
+          }
         }
-
-        const orgName = spacesData[0].organization;
-        const allBelongToSameOrg = spacesData.every(
-          (space: SpaceDetailsData) => space.organization === orgName
-        );
-
-        if (!allBelongToSameOrg) {
-          setError('Spaces belong to different organizations');
-          setLoading(false);
-          return;
-        }
-
-        setSpaces(spacesData);
-        setOrganizationName(orgName);
-        setError(null);
-        setLoading(false);
       } catch (error) {
         console.error('Error fetching organization details:', error);
         setError('Error fetching organization details');
-        setLoading(false);
+      } finally {
+        setLoadingSpaces(false);
       }
     };
 
@@ -151,6 +154,7 @@ export default function DiagramPage() {
     const fetchAppDetails = async () => {
       if (!selectedAppName) return;
 
+      setLoadingAppDetails(true);
       console.log(`Fetching details for app with name: ${selectedAppName}`);
 
       try {
@@ -170,11 +174,9 @@ export default function DiagramPage() {
         } else {
           setError('App not found');
         }
-        setLoading(false);
       } catch (error) {
         console.error('Error fetching app details:', error);
         setError('Error fetching app details');
-        setLoading(false);
       } finally {
         setLoadingAppDetails(false);
       }
@@ -213,20 +215,84 @@ export default function DiagramPage() {
     setDetailLevel('Level 1');
   }, []);
 
-  if (loading) {
-    return <div>Loading...</div>;
+  if (loadingAccounts || loadingSpaces) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+          backgroundColor: '#f0f0f0',
+        }}
+      >
+        <Card
+          style={{
+            width: '300px',
+            textAlign: 'center',
+          }}
+        >
+          <BusyIndicator
+            active
+            size='Medium'
+            style={{
+              marginTop: '20px',
+            }}
+          />
+          <Title level='H6' style={{ margin: '10px 0 20px 0' }}>
+            Loading {loadingAccounts ? 'Account' : 'Space'} Details
+          </Title>
+        </Card>
+      </div>
+    );
   }
 
   if (loadingAppDetails) {
-    return <div>Loading app details...</div>;
-  }
-
-  if (error) {
-    return <div>{error}</div>;
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+          backgroundColor: '#f0f0f0',
+        }}
+      >
+        <Card
+          style={{
+            width: '300px',
+            textAlign: 'center',
+          }}
+        >
+          <BusyIndicator
+            active
+            size='Medium'
+            style={{
+              marginTop: '20px',
+            }}
+          />
+          <Title level='H6' style={{ margin: '10px 0 20px 0' }}>
+            Loading Application Details
+          </Title>
+        </Card>
+      </div>
+    );
   }
 
   return (
     <DiagramProvider>
+      {error && (
+        <MessageStrip
+          design='Negative'
+          style={{ marginBottom: '16px' }}
+          hideCloseButton={false}
+          onClose={() => setError(null)}
+        >
+          {error}
+        </MessageStrip>
+      )}
       <div
         style={{
           display: 'flex',
