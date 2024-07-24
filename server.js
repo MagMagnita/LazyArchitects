@@ -1,4 +1,4 @@
-// server.js
+/*
 const cds = require('@sap/cds');
 const express = require('express');
 const path = require('path');
@@ -20,3 +20,4 @@ cds.on('bootstrap', (app) => {
 });
 
 module.exports = cds.server; // Delegate to default server.js
+*/

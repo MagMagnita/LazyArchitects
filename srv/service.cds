@@ -5,6 +5,9 @@ service CatalogService {
     entity ServiceInstances as projection on db.ServiceInstances;
     entity Apps as projection on db.Apps;
     entity ServiceBindings as projection on db.ServiceBindings;
+    entity ServicePlan as projection on db.ServicePlan;
+    entity Spaces as projection on db.Spaces;
+    entity AccountInformation as projection on db.AccountInformation;
 }
 
 

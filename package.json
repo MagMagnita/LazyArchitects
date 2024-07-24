@@ -9,27 +9,33 @@
     "@sap-cloud-sdk/http-client": "^3.16.0",
     "@sap-cloud-sdk/resilience": "^3.16.0",
     "@sap/cds": "^7",
-    "@sap/xssec": "^3",
+    "@sap/cds-dk": "^7",
+    "@sap/xssec": "^3.6.1",
     "@ui5/webcomponents-icons": "^2.0.1",
     "axios": "^1.7.2",
     "better-sqlite3": "^11.1.2",
+    "body-parser": "^1.20.2",
+    "cfenv": "^1.2.4",
+    "child_process": "^1.0.2",
+    "cors": "^2.8.5",
     "d3": "^7.9.0",
     "dotenv": "^16.4.5",
-    "express": "^4",
-    "html2canvas": "^1.4.1",
+    "emailjs-com": "^3.2.0",
+    "express": "^4.19.2",
+    "html-to-image": "^1.11.11",
     "jspdf": "^2.5.1",
+    "nodemailer": "^6.9.14",
     "serve-static": "^1.15.0",
     "styled-components": "^6.1.11"
   },
   "devDependencies": {
     "@cap-js/sqlite": "^1",
-    "@sap/cds-dk": "^7",
     "@sap/eslint-plugin-cds": "^3",
     "@types/d3": "^7.4.3",
     "eslint": "^9"
   },
   "scripts": {
-    "start": "cds run"
+    "start": "cds-serve"
   },
   "cds": {
     "requires": {
