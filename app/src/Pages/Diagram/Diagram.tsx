@@ -202,7 +202,7 @@ export default function Diagram({
                               paddingBottom: '16px',
                             }}
                           >
-                            Cloud Foundry Name: {space.name}
+                            Cloud Foundry Space Name: {space.name}
                           </h3>
                         </div>
                       </div>
@@ -342,7 +342,7 @@ export default function Diagram({
                           paddingBottom: '16px',
                         }}
                       >
-                        Cloud Foundry Name: {selectedSpace?.name}
+                        Cloud Foundry Space Name: {selectedSpace?.name}
                       </Title>
                       <div
                         style={{
@@ -612,7 +612,7 @@ export default function Diagram({
                             {selectedApp.services.map((service) => (
                               <div
                                 key={service.ID}
-                                style={{ padding: '10px', width: '150px' }}
+                                style={{ padding: '10px', width: '25%' }}
                               >
                                 <ServiceIcon
                                   serviceName={service.serviceName}

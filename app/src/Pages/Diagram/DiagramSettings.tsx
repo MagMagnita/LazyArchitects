@@ -10,10 +10,10 @@ import {
   CardHeader,
   Card,
 } from '@ui5/webcomponents-react';
-import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { useDiagram } from './DiagramContext';
 import '../../Components/DisplayDiagramComponent.css';
+import { toPng } from 'html-to-image';
 
 const serverUrl = process.env.REACT_APP_SERVER_URL;
 
@@ -71,7 +71,7 @@ interface DiagramSettingsProps {
   spaces: SpaceDetailsData[];
   selectedSpace?: string | null;
   selectedAppName?: string | undefined;
-  spaceDetails?: SpaceDetailsData | null; // Added this prop to get space details from DiagramPage
+  spaceDetails?: SpaceDetailsData | null;
 }
 
 export default function DiagramSettings({
@@ -81,7 +81,7 @@ export default function DiagramSettings({
   spaces,
   selectedSpace,
   selectedAppName,
-  spaceDetails, // Use this prop instead of fetching again
+  spaceDetails,
 }: DiagramSettingsProps) {
   const [openDialog, setOpenDialog] = useState(false);
   const [fileType, setFileType] = useState('png');
@@ -109,31 +109,38 @@ export default function DiagramSettings({
 
   const handleSave = () => {
     if (diagramRef) {
-      if (!diagramRef.current) return;
+      if (diagramRef.current) {
+        const diagramContainer = diagramRef.current;
 
-      const diagramContainer = diagramRef.current;
+        diagramContainer.style.backgroundColor = 'white';
 
-      const diagramWidth = diagramContainer.scrollWidth;
-      const diagramHeight = diagramContainer.scrollHeight;
-
-      html2canvas(diagramContainer, {
-        width: diagramWidth,
-        height: diagramHeight,
-        scale: 2,
-      }).then((canvas) => {
-        const dataUrl = canvas.toDataURL(`image/${fileType}`);
-        if (fileType === 'png' || fileType === 'jpg') {
-          const link = document.createElement('a');
-          link.href = dataUrl;
-          link.download = `diagram.${fileType}`;
-          link.click();
-        } else if (fileType === 'pdf') {
-          const pdf = new jsPDF('l', 'pt', [diagramWidth, diagramHeight]);
-          pdf.addImage(dataUrl, 'PNG', 0, 0, diagramWidth, diagramHeight);
-          pdf.save('diagram.pdf');
-        }
-        setOpenDialog(false);
-      });
+        toPng(diagramContainer)
+          .then((dataUrl) => {
+            if (typeof dataUrl === 'string') {
+              if (fileType === 'png' || fileType === 'jpg') {
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = `solution_diagram.${fileType}`;
+                link.click();
+              } else if (fileType === 'pdf') {
+                const pdf = new jsPDF('l', 'pt', 'a4');
+                pdf.addImage(
+                  dataUrl,
+                  'PNG',
+                  0,
+                  0,
+                  pdf.internal.pageSize.getWidth(),
+                  pdf.internal.pageSize.getHeight()
+                );
+                pdf.save('solution_diagram.pdf');
+              }
+              setOpenDialog(false);
+            }
+          })
+          .catch((error) => {
+            console.error('Error exporting diagram:', error);
+          });
+      }
     }
   };
 
@@ -204,7 +211,6 @@ export default function DiagramSettings({
 
   const showError = (message: string) => {
     setErrorMessage(message);
-    setTimeout(() => setErrorMessage(null), 6000);
   };
 
   const handleLevelSelection = (level: 'Level 0' | 'Level 1' | 'Level 2') => {
