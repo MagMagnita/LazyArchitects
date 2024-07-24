@@ -13,12 +13,14 @@ Our Project consists of a CAP Server as Backend and a React App as frontend.
 │   ├── build               -> Build react app ready to be serves by the server
 │   ├── public              -> Static files, containing the index.html
 │   └── src                 -> React app content
-│       └── components      -> Pages and components 
+│        ├── components     -> Components 
+│        └── pages          -> Pages
 │
+├── approuter               -> routing related content for deployment
+├── html5Deployer           -> deployment related content
 ├── db                      -> Domain models and data
 ├── srv                     -> Service models and backend code
 ├── mta.yaml                -> Build file
-├── server.js               -> Serves the index.html as entry to react app
 ```
 
 ## How to start developing
@@ -26,20 +28,13 @@ Our Project consists of a CAP Server as Backend and a React App as frontend.
 - Open a new Terminal and login to cloudfoundry with `cf login`
 - Then run `cds bind -2 lazyarchitects-destination`
 - Then run `cds watch --profile hybrid` to start the backend server
+- replace the `/api` in the requests with `/localhost:<your-port>`
 - Open another terminal and run `cd app` then `npm start` to start the react dev server
-- Now you can still see the CAP application default screen with the endpoints with cds watch and work on the frontend with the react dev server
-- In the `lazyarchitects/app/.env` you can check if the address of the backend is correctly set
-    - Note: When changing the `.env` you need to save and start back and frontend again with step 1 & 2
 
 ## For production
-- To make the CAP application serve our build react ap do the following steps:
-    - Go to the .env file (`lazyarchitects/.env`) and change the `SERVER_MODE` to `production`
-    - In a new terminal run `cd app` then `npm run build`. This builds the react app and recreates the `/build` folder.
-    - In a new termial run:
-        - `cds watch` (runs server and watches for changes) or 
-        - `cds run` (starts server in current terminal session without automatic restarts on file chnages) or 
-        - `cds start` (runs server detached from current terminal session, often used for deployment scripts)
-        - Idk whats best here wanted to show you all options I think `cds run` suits this scenario best.
+
+- run `mbt build`
+- run `cf deploy mta_archives/lazyarchitects_1.0.0.mtar`
 
 ## Learn More
 

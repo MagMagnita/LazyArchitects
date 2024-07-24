@@ -11,8 +11,6 @@ import {
   Title,
 } from '@ui5/webcomponents-react';
 
-const serverUrl = process.env.REACT_APP_SERVER_URL;
-
 export interface ServicePlanData {
   ID: string;
   servicePlanName: string;
@@ -140,8 +138,8 @@ export default function DiagramPage() {
           }
         }
       } catch (error) {
-        console.error('Error fetching organization details:', error);
-        setError('Error fetching organization details');
+        console.error('Error fetching space details:', error);
+        setError('Error fetching space details');
       } finally {
         setLoadingSpaces(false);
       }
